@@ -101,19 +101,41 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // later with openTab().
   readonly openTabs = linkedSignal(() => this.initialTabs());
 
-  // The GedcomDatabase that the form edits, and that submitting saves. It
-  // starts from ancestryDatabase(), with a new record for each of
-  // initialTabs() that isn't in it yet. The openNew*() methods add the
-  // records they create.
-  readonly workingDatabase = linkedSignal(() =>
-    withNewRecords(this.ancestryDatabase(), this.initialTabs()),
-  );
+  // Everything the editor edits, reset whenever the file is reloaded:
+  // - working: the GedcomDatabase that the form edits, and that submitting
+  //   saves. It starts from ancestryDatabase(), with a new record for each
+  //   of initialTabs() that isn't in it yet. The openNew*() methods add the
+  //   records they create.
+  // - deleted: the records deleted in this session. Deleting moves a record
+  //   out of working into here, and undoDelete() moves it back with its
+  //   edits. Its tab stays open, showing a "Deleted" card instead of a form.
+  // Keeping both in one signal lets delete and undo move a record in one
+  // update, while working never holds a deleted record.
+  readonly editorState = linkedSignal<EditorState>(() => ({
+    working: withNewRecords(this.ancestryDatabase(), this.initialTabs()),
+    deleted: newGedcomDatabase(),
+  }));
+  readonly workingDatabase = computed(() => this.editorState().working);
+  readonly deletedDatabase = computed(() => this.editorState().deleted);
+
+  updateWorkingDatabase(update: (database: GedcomDatabase) => GedcomDatabase) {
+    this.editorState.update((state) => ({
+      ...state,
+      working: update(state.working),
+    }));
+  }
 
   // Signal Forms only creates a field node when something reads it, so this
   // costs nothing for records that aren't open. That relies on
   // patches/@angular+forms+*.patch until angular/angular#70627 is
   // fixed; without it, the form builds a node for every field in the file.
-  readonly form = form(this.workingDatabase);
+  // The deleted records are never bound, so only working gets fields.
+  private readonly editorForm = form(this.editorState);
+  // A getter, since reading a child field reads the model, and the inputs
+  // aren't set yet while the component is being constructed.
+  get form() {
+    return this.editorForm.working;
+  }
 
   readonly differences = computed(() => {
     // Every record currently open as a tab should show its Gedcom, even if
@@ -186,7 +208,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   }
 
   private openNewTab(tabInformation: TabInformation) {
-    this.workingDatabase.update((database) =>
+    this.updateWorkingDatabase((database) =>
       withNewRecords(database, [tabInformation]),
     );
     this.openTab(tabInformation);
@@ -208,6 +230,124 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     this.activeTab.set(tabInformation);
   }
 
+  deleteRecordLabel(tabInformation: TabInformation): string {
+    switch (tabInformation.type) {
+      case "INDI":
+        return "individual";
+      case "FAM":
+        return "family";
+      case "SOUR":
+        return "source";
+      case "REPO":
+        return "repository";
+      case "OBJE":
+        return "multimedia";
+      case "SUBM":
+        return "submitter";
+    }
+  }
+
+  isDeleted(tab: TabInformation): boolean {
+    return findRecord(this.deletedDatabase(), tab) !== undefined;
+  }
+
+  // Moves the record out of workingDatabase() into deletedDatabase(). Its
+  // tab stays open, so undoDelete() can bring it back. Deleting a family
+  // also takes it out of its members' FAMS/FAMC, and undo adds it back.
+  deleteRecord({ type, xref }: TabInformation) {
+    this.editorState.update(
+      produce(({ working, deleted }) => {
+        switch (type) {
+          case "INDI":
+            moveRecord(working.individuals, deleted.individuals, xref);
+            break;
+          case "FAM": {
+            const family = moveRecord(working.families, deleted.families, xref);
+            if (!family) break;
+            // Its members' FAMS/FAMC mirror its HUSB/WIFE/CHIL. A member
+            // may be deleted too, and keeps its links right for its undo.
+            for (const spouseXref of [family.husbandXref, family.wifeXref]) {
+              const spouse =
+                working.individuals[spouseXref] ??
+                deleted.individuals[spouseXref];
+              if (spouse)
+                spouse.parentOfFamilyXrefs = spouse.parentOfFamilyXrefs.filter(
+                  (linked) => linked !== xref,
+                );
+            }
+            for (const childXref of family.childXrefs) {
+              const child =
+                working.individuals[childXref] ??
+                deleted.individuals[childXref];
+              if (child)
+                child.childOfFamilyXrefs = child.childOfFamilyXrefs.filter(
+                  (linked) => linked !== xref,
+                );
+            }
+            break;
+          }
+          case "SOUR":
+            moveRecord(working.sources, deleted.sources, xref);
+            break;
+          case "REPO":
+            moveRecord(working.repositories, deleted.repositories, xref);
+            break;
+          case "OBJE":
+            moveRecord(working.multimedias, deleted.multimedias, xref);
+            break;
+          case "SUBM":
+            moveRecord(working.submitters, deleted.submitters, xref);
+            break;
+        }
+      }),
+    );
+  }
+
+  undoDelete({ type, xref }: TabInformation) {
+    this.editorState.update(
+      produce(({ working, deleted }) => {
+        switch (type) {
+          case "INDI":
+            moveRecord(deleted.individuals, working.individuals, xref);
+            break;
+          case "FAM": {
+            const family = moveRecord(deleted.families, working.families, xref);
+            if (!family) break;
+            // Its members' FAMS/FAMC mirror its HUSB/WIFE/CHIL. A member
+            // may be deleted too, and keeps its links right for its undo.
+            for (const spouseXref of [family.husbandXref, family.wifeXref]) {
+              const spouse =
+                working.individuals[spouseXref] ??
+                deleted.individuals[spouseXref];
+              if (spouse && !spouse.parentOfFamilyXrefs.includes(xref))
+                spouse.parentOfFamilyXrefs.push(xref);
+            }
+            for (const childXref of family.childXrefs) {
+              const child =
+                working.individuals[childXref] ??
+                deleted.individuals[childXref];
+              if (child && !child.childOfFamilyXrefs.includes(xref))
+                child.childOfFamilyXrefs.push(xref);
+            }
+            break;
+          }
+          case "SOUR":
+            moveRecord(deleted.sources, working.sources, xref);
+            break;
+          case "REPO":
+            moveRecord(deleted.repositories, working.repositories, xref);
+            break;
+          case "OBJE":
+            moveRecord(deleted.multimedias, working.multimedias, xref);
+            break;
+          case "SUBM":
+            moveRecord(deleted.submitters, working.submitters, xref);
+            break;
+        }
+      }),
+    );
+  }
+
   tabIcon(tabInformation: TabInformation): string {
     switch (tabInformation.type) {
       case "INDI":
@@ -226,11 +366,14 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   }
 
   tabLabel(tabInformation: TabInformation): string {
-    const database = this.workingDatabase();
+    // A deleted tab keeps its label, so look in deletedDatabase() too.
+    const working = this.workingDatabase();
+    const deleted = this.deletedDatabase();
     const xref = tabInformation.xref;
     switch (tabInformation.type) {
       case "INDI": {
-        const individual = database.individuals[xref];
+        const individual =
+          working.individuals[xref] ?? deleted.individuals[xref];
         return individual?.names[0]
           ? displayGedcomName(individual.names[0])
           : `Individual ${xref}`;
@@ -239,21 +382,23 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
         return `Family ${xref}`;
       }
       case "SOUR": {
-        const source = database.sources[xref];
+        const source = working.sources[xref] ?? deleted.sources[xref];
         return source?.abbr || source?.title || `Source ${xref}`;
       }
       case "REPO": {
-        const repository = database.repositories[xref];
+        const repository =
+          working.repositories[xref] ?? deleted.repositories[xref];
         return repository?.name || `Repository ${xref}`;
       }
       case "OBJE": {
-        const multimedia = database.multimedias[xref];
+        const multimedia =
+          working.multimedias[xref] ?? deleted.multimedias[xref];
         return (
           multimedia?.title || multimedia?.filePath || `Multimedia ${xref}`
         );
       }
       case "SUBM": {
-        const submitter = database.submitters[xref];
+        const submitter = working.submitters[xref] ?? deleted.submitters[xref];
         return submitter?.name || `Submitter ${xref}`;
       }
     }
@@ -309,7 +454,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     }
     // They're in the data folder now, so don't copy them again (say, if
     // saving fails and the user submits again).
-    this.workingDatabase.update((database) =>
+    this.updateWorkingDatabase((database) =>
       produce(database, (draft) => {
         for (const multimedia of Object.values(draft.multimedias)) {
           delete multimedia.pendingFile;
@@ -323,12 +468,18 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     // flag) dirty in response to a real control-originated value change --
     // typing into a bound input, or a custom FormValueControl emitting a
     // new value -- not in response to a programmatic signal update like
-    // workingDatabase.update() in openNewTab(). That makes it the right
+    // updateWorkingDatabase() in openNewTab(). That makes it the right
     // signal for "did the user actually change anything", unlike
     // differences() (which also reflects unrelated, by-design differences
     // between the working database and the file on disk, such as the
-    // header getting a fresh DATE/VERS stamp on every save).
-    return this.form().dirty();
+    // header getting a fresh DATE/VERS stamp on every save). A delete
+    // removes the record's form fields, so deletes are checked separately.
+    return (
+      this.form().dirty() ||
+      Object.values(recordsKeys).some(
+        (key) => Object.keys(this.deletedDatabase()[key]).length !== 0,
+      )
+    );
   }
 
   async submitForm(event: Event) {
@@ -354,6 +505,47 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   cancelForm() {
     this.finished.emit();
   }
+}
+
+// Which of a GedcomDatabase's maps holds each type of record.
+const recordsKeys = {
+  INDI: "individuals",
+  FAM: "families",
+  SOUR: "sources",
+  REPO: "repositories",
+  OBJE: "multimedias",
+  SUBM: "submitters",
+} as const satisfies Record<TabInformation["type"], keyof GedcomDatabase>;
+
+type GedcomRecordOfAnyType =
+  GedcomDatabase[(typeof recordsKeys)[keyof typeof recordsKeys]][string];
+
+function findRecord(
+  database: GedcomDatabase,
+  { type, xref }: TabInformation,
+): GedcomRecordOfAnyType | undefined {
+  return database[recordsKeys[type]][xref];
+}
+
+interface EditorState {
+  working: GedcomDatabase;
+  deleted: GedcomDatabase;
+}
+
+// Moves the record at `xref` from one of a database's maps to the same map
+// in another, returning it (or undefined if `from` has none).
+function moveRecord<T>(
+  from: Record<string, T>,
+  to: Record<string, T>,
+  xref: string,
+): T | undefined {
+  const record = from[xref];
+  if (record !== undefined) {
+    to[xref] = record;
+    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+    delete from[xref];
+  }
+  return record;
 }
 
 // Adds an empty record for each tab whose xref isn't in the database yet.
