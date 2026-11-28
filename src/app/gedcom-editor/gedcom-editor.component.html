@@ -8,12 +8,13 @@
     >
       @for (item of openTabs(); track item.xref) {
         @let itemDeleted = isDeleted(item);
+        @let itemActive = isActiveTab(item);
         <div class="btn-group" role="group">
           <button
             type="button"
             class="btn btn-sm text-start"
-            [class.btn-primary]="activeTab()?.xref === item.xref"
-            [class.btn-outline-secondary]="activeTab()?.xref !== item.xref"
+            [class.btn-primary]="itemActive"
+            [class.btn-outline-secondary]="!itemActive"
             (click)="openTab(item)"
           >
             <i class="bi me-1" [class]="tabIcon(item)"></i>
@@ -25,8 +26,8 @@
             <button
               type="button"
               class="btn btn-sm"
-              [class.btn-primary]="activeTab()?.xref === item.xref"
-              [class.btn-outline-secondary]="activeTab()?.xref !== item.xref"
+              [class.btn-primary]="itemActive"
+              [class.btn-outline-secondary]="!itemActive"
               [attr.aria-label]="'Undo delete ' + deleteRecordLabel(item)"
               title="Undo delete"
               (click)="undoDelete(item)"
@@ -37,8 +38,8 @@
             <button
               type="button"
               class="btn btn-sm"
-              [class.btn-primary]="activeTab()?.xref === item.xref"
-              [class.btn-outline-secondary]="activeTab()?.xref !== item.xref"
+              [class.btn-primary]="itemActive"
+              [class.btn-outline-secondary]="!itemActive"
               [attr.aria-label]="'Delete ' + deleteRecordLabel(item)"
               title="Delete"
               (click)="deleteRecord(item)"
@@ -108,11 +109,8 @@
   </div>
 
   @for (tabInformation of openTabs(); track tabInformation.xref) {
-    @let isActive =
-      activeTab()?.type === tabInformation.type &&
-      activeTab()?.xref === tabInformation.xref;
     @let tabDeleted = isDeleted(tabInformation);
-    <div [hidden]="!isActive">
+    <div [hidden]="!isActiveTab(tabInformation)">
       @if (tabDeleted) {
         <div class="deleted-card">
           <div class="card border-danger" role="status">

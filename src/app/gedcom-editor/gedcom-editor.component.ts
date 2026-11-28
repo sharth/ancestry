@@ -216,18 +216,16 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
 
   openTab(tabInformation: TabInformation) {
     // Include the xref in the list of editable tabs.
-    if (
-      !this.openTabs().some(
-        (other) =>
-          other.type == tabInformation.type &&
-          other.xref == tabInformation.xref,
-      )
-    ) {
+    if (!this.openTabs().some((other) => sameTab(other, tabInformation))) {
       this.openTabs.update((openTabs) => [...openTabs, tabInformation]);
     }
 
     // Switch to this xref's tab.
     this.activeTab.set(tabInformation);
+  }
+
+  isActiveTab(tab: TabInformation): boolean {
+    return sameTab(this.activeTab(), tab);
   }
 
   deleteRecordLabel(tabInformation: TabInformation): string {
@@ -525,6 +523,13 @@ function findRecord(
   { type, xref }: TabInformation,
 ): GedcomRecordOfAnyType | undefined {
   return database[recordsKeys[type]][xref];
+}
+
+function sameTab(
+  tab: TabInformation | undefined,
+  other: TabInformation,
+): boolean {
+  return tab?.type === other.type && tab.xref === other.xref;
 }
 
 interface EditorState {
