@@ -245,18 +245,13 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     const result = produce(
       { working: this.workingDatabase(), deleted: this.deletedDatabase() },
       ({ working, deleted }) => {
-        /* eslint-disable @typescript-eslint/no-dynamic-delete */
         switch (type) {
-          case "INDI": {
-            const record = working.individuals[xref];
-            if (!record) return;
-            deleted.individuals[xref] = record;
-            delete working.individuals[xref];
+          case "INDI":
+            moveRecord(working.individuals, deleted.individuals, xref);
             break;
-          }
           case "FAM": {
-            const family = working.families[xref];
-            if (!family) return;
+            const family = moveRecord(working.families, deleted.families, xref);
+            if (!family) break;
             // Its members' FAMS/FAMC mirror its HUSB/WIFE/CHIL. A member
             // may be deleted too, and keeps its links right for its undo.
             for (const spouseXref of [family.husbandXref, family.wifeXref]) {
@@ -277,40 +272,21 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
                   (linked) => linked !== xref,
                 );
             }
-            deleted.families[xref] = family;
-            delete working.families[xref];
             break;
           }
-          case "SOUR": {
-            const record = working.sources[xref];
-            if (!record) return;
-            deleted.sources[xref] = record;
-            delete working.sources[xref];
+          case "SOUR":
+            moveRecord(working.sources, deleted.sources, xref);
             break;
-          }
-          case "REPO": {
-            const record = working.repositories[xref];
-            if (!record) return;
-            deleted.repositories[xref] = record;
-            delete working.repositories[xref];
+          case "REPO":
+            moveRecord(working.repositories, deleted.repositories, xref);
             break;
-          }
-          case "OBJE": {
-            const record = working.multimedias[xref];
-            if (!record) return;
-            deleted.multimedias[xref] = record;
-            delete working.multimedias[xref];
+          case "OBJE":
+            moveRecord(working.multimedias, deleted.multimedias, xref);
             break;
-          }
-          case "SUBM": {
-            const record = working.submitters[xref];
-            if (!record) return;
-            deleted.submitters[xref] = record;
-            delete working.submitters[xref];
+          case "SUBM":
+            moveRecord(working.submitters, deleted.submitters, xref);
             break;
-          }
         }
-        /* eslint-enable @typescript-eslint/no-dynamic-delete */
       },
     );
     this.workingDatabase.set(result.working);
@@ -321,18 +297,13 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     const result = produce(
       { working: this.workingDatabase(), deleted: this.deletedDatabase() },
       ({ working, deleted }) => {
-        /* eslint-disable @typescript-eslint/no-dynamic-delete */
         switch (type) {
-          case "INDI": {
-            const record = deleted.individuals[xref];
-            if (!record) return;
-            working.individuals[xref] = record;
-            delete deleted.individuals[xref];
+          case "INDI":
+            moveRecord(deleted.individuals, working.individuals, xref);
             break;
-          }
           case "FAM": {
-            const family = deleted.families[xref];
-            if (!family) return;
+            const family = moveRecord(deleted.families, working.families, xref);
+            if (!family) break;
             // Its members' FAMS/FAMC mirror its HUSB/WIFE/CHIL. A member
             // may be deleted too, and keeps its links right for its undo.
             for (const spouseXref of [family.husbandXref, family.wifeXref]) {
@@ -349,40 +320,21 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
               if (child && !child.childOfFamilyXrefs.includes(xref))
                 child.childOfFamilyXrefs.push(xref);
             }
-            working.families[xref] = family;
-            delete deleted.families[xref];
             break;
           }
-          case "SOUR": {
-            const record = deleted.sources[xref];
-            if (!record) return;
-            working.sources[xref] = record;
-            delete deleted.sources[xref];
+          case "SOUR":
+            moveRecord(deleted.sources, working.sources, xref);
             break;
-          }
-          case "REPO": {
-            const record = deleted.repositories[xref];
-            if (!record) return;
-            working.repositories[xref] = record;
-            delete deleted.repositories[xref];
+          case "REPO":
+            moveRecord(deleted.repositories, working.repositories, xref);
             break;
-          }
-          case "OBJE": {
-            const record = deleted.multimedias[xref];
-            if (!record) return;
-            working.multimedias[xref] = record;
-            delete deleted.multimedias[xref];
+          case "OBJE":
+            moveRecord(deleted.multimedias, working.multimedias, xref);
             break;
-          }
-          case "SUBM": {
-            const record = deleted.submitters[xref];
-            if (!record) return;
-            working.submitters[xref] = record;
-            delete deleted.submitters[xref];
+          case "SUBM":
+            moveRecord(deleted.submitters, working.submitters, xref);
             break;
-          }
         }
-        /* eslint-enable @typescript-eslint/no-dynamic-delete */
       },
     );
     this.workingDatabase.set(result.working);
@@ -566,6 +518,22 @@ function findRecord(
   { type, xref }: TabInformation,
 ): GedcomRecordOfAnyType | undefined {
   return database[recordsKeys[type]][xref];
+}
+
+// Moves the record at `xref` from one of a database's maps to the same map
+// in another, returning it (or undefined if `from` has none).
+function moveRecord<T>(
+  from: Record<string, T>,
+  to: Record<string, T>,
+  xref: string,
+): T | undefined {
+  const record = from[xref];
+  if (record !== undefined) {
+    to[xref] = record;
+    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+    delete from[xref];
+  }
+  return record;
 }
 
 // Adds an empty record for each tab whose xref isn't in the database yet.
