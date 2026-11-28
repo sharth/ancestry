@@ -15,7 +15,7 @@ import {
   newGedcomDatabase,
   type GedcomDatabase,
 } from "../../gedcom/gedcomDatabase";
-import { newGedcomFamily } from "../../gedcom/gedcomFamily";
+import { type GedcomFamily, newGedcomFamily } from "../../gedcom/gedcomFamily";
 import { newGedcomIndividual } from "../../gedcom/gedcomIndividual";
 import {
   type GedcomMultimedia,
@@ -250,96 +250,22 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // Moves the record out of workingDatabase() into deletedDatabase(). Its
   // tab stays open, so undoDelete() can bring it back. Deleting a family
   // also takes it out of its members' FAMS/FAMC, and undo adds it back.
-  deleteRecord({ type, xref }: TabInformation) {
+  deleteRecord(tab: TabInformation) {
     this.editorState.update(
-      produce(({ working, deleted }) => {
-        switch (type) {
-          case "INDI":
-            moveRecord(working.individuals, deleted.individuals, xref);
-            break;
-          case "FAM": {
-            const family = moveRecord(working.families, deleted.families, xref);
-            if (!family) break;
-            // Its members' FAMS/FAMC mirror its HUSB/WIFE/CHIL. A member
-            // may be deleted too, and keeps its links right for its undo.
-            for (const spouseXref of [family.husbandXref, family.wifeXref]) {
-              const spouse =
-                working.individuals[spouseXref] ??
-                deleted.individuals[spouseXref];
-              if (spouse)
-                spouse.parentOfFamilyXrefs = spouse.parentOfFamilyXrefs.filter(
-                  (linked) => linked !== xref,
-                );
-            }
-            for (const childXref of family.childXrefs) {
-              const child =
-                working.individuals[childXref] ??
-                deleted.individuals[childXref];
-              if (child)
-                child.childOfFamilyXrefs = child.childOfFamilyXrefs.filter(
-                  (linked) => linked !== xref,
-                );
-            }
-            break;
-          }
-          case "SOUR":
-            moveRecord(working.sources, deleted.sources, xref);
-            break;
-          case "REPO":
-            moveRecord(working.repositories, deleted.repositories, xref);
-            break;
-          case "OBJE":
-            moveRecord(working.multimedias, deleted.multimedias, xref);
-            break;
-          case "SUBM":
-            moveRecord(working.submitters, deleted.submitters, xref);
-            break;
-        }
+      produce((state) => {
+        moveRecord(state.working, state.deleted, tab);
+        if (tab.type === "FAM")
+          linkFamilyMembers(state, state.deleted.families[tab.xref], false);
       }),
     );
   }
 
-  undoDelete({ type, xref }: TabInformation) {
+  undoDelete(tab: TabInformation) {
     this.editorState.update(
-      produce(({ working, deleted }) => {
-        switch (type) {
-          case "INDI":
-            moveRecord(deleted.individuals, working.individuals, xref);
-            break;
-          case "FAM": {
-            const family = moveRecord(deleted.families, working.families, xref);
-            if (!family) break;
-            // Its members' FAMS/FAMC mirror its HUSB/WIFE/CHIL. A member
-            // may be deleted too, and keeps its links right for its undo.
-            for (const spouseXref of [family.husbandXref, family.wifeXref]) {
-              const spouse =
-                working.individuals[spouseXref] ??
-                deleted.individuals[spouseXref];
-              if (spouse && !spouse.parentOfFamilyXrefs.includes(xref))
-                spouse.parentOfFamilyXrefs.push(xref);
-            }
-            for (const childXref of family.childXrefs) {
-              const child =
-                working.individuals[childXref] ??
-                deleted.individuals[childXref];
-              if (child && !child.childOfFamilyXrefs.includes(xref))
-                child.childOfFamilyXrefs.push(xref);
-            }
-            break;
-          }
-          case "SOUR":
-            moveRecord(deleted.sources, working.sources, xref);
-            break;
-          case "REPO":
-            moveRecord(deleted.repositories, working.repositories, xref);
-            break;
-          case "OBJE":
-            moveRecord(deleted.multimedias, working.multimedias, xref);
-            break;
-          case "SUBM":
-            moveRecord(deleted.submitters, working.submitters, xref);
-            break;
-        }
+      produce((state) => {
+        moveRecord(state.deleted, state.working, tab);
+        if (tab.type === "FAM")
+          linkFamilyMembers(state, state.working.families[tab.xref], true);
       }),
     );
   }
@@ -536,20 +462,45 @@ interface EditorState {
   deleted: GedcomDatabase;
 }
 
-// Moves the record at `xref` from one of a database's maps to the same map
-// in another, returning it (or undefined if `from` has none).
-function moveRecord<T>(
-  from: Record<string, T>,
-  to: Record<string, T>,
-  xref: string,
-): T | undefined {
-  const record = from[xref];
-  if (record !== undefined) {
-    to[xref] = record;
-    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-    delete from[xref];
+// Moves the tab's record from one database to the other, if `from` has it.
+function moveRecord(
+  from: GedcomDatabase,
+  to: GedcomDatabase,
+  { type, xref }: TabInformation,
+) {
+  const records = recordTypes[type].key;
+  const record = from[records][xref];
+  if (record === undefined) return;
+  to[records][xref] = record;
+  // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+  delete from[records][xref];
+}
+
+// Adds the family to (or removes it from) its members' FAMS/FAMC, which
+// mirror its HUSB/WIFE/CHIL. A member may be deleted too, and keeps its
+// links right for its undo.
+function linkFamilyMembers(
+  { working, deleted }: EditorState,
+  family: GedcomFamily | undefined,
+  linked: boolean,
+) {
+  if (!family) return;
+  const relink = (familyXrefs: string[]) =>
+    linked
+      ? familyXrefs.includes(family.xref)
+        ? familyXrefs
+        : [...familyXrefs, family.xref]
+      : familyXrefs.filter((familyXref) => familyXref !== family.xref);
+  for (const spouseXref of [family.husbandXref, family.wifeXref]) {
+    const spouse =
+      working.individuals[spouseXref] ?? deleted.individuals[spouseXref];
+    if (spouse) spouse.parentOfFamilyXrefs = relink(spouse.parentOfFamilyXrefs);
   }
-  return record;
+  for (const childXref of family.childXrefs) {
+    const child =
+      working.individuals[childXref] ?? deleted.individuals[childXref];
+    if (child) child.childOfFamilyXrefs = relink(child.childOfFamilyXrefs);
+  }
 }
 
 // Adds an empty record for each tab whose xref isn't in the database yet.
