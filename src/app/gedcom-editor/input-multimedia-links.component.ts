@@ -82,14 +82,14 @@ export class InputMultimediaLinksComponent implements FormValueControl<
 
   createNewMultimedia(linkIndex: number) {
     if (this.gedcomEditor) {
-      const xref = this.gedcomEditor.openNewMultimedia();
+      const xref = this.gedcomEditor.openNewRecord("OBJE");
       this.form[linkIndex]?.xref().value.set(xref);
     }
   }
 
   openMultimediaInSession(xref: string) {
     if (this.gedcomEditor) {
-      this.gedcomEditor.openMultimedia(xref);
+      this.gedcomEditor.openTab({ type: "OBJE", xref });
     }
   }
 }

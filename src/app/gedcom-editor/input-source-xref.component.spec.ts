@@ -43,33 +43,33 @@ describe("InputSourceXrefComponent", () => {
 
 describe("InputSourceXrefComponent with an editor", () => {
   it("creates a new source and selects it", async () => {
-    const openNewSource = vi.fn().mockReturnValue("@S7@");
+    const openNewRecord = vi.fn().mockReturnValue("@S7@");
     const { fixture } = await render(InputSourceXrefComponent, {
       bindings: [inputBinding("workingDatabase", signal(newGedcomDatabase()))],
-      providers: [{ provide: GEDCOM_EDITOR, useValue: { openNewSource } }],
+      providers: [{ provide: GEDCOM_EDITOR, useValue: { openNewRecord } }],
       waitForStableOnRender: true,
     });
 
     screen.getByRole("button", { name: /New/ }).click();
 
-    expect(openNewSource).toHaveBeenCalledOnce();
+    expect(openNewRecord).toHaveBeenCalledExactlyOnceWith("SOUR");
     expect(fixture.componentInstance.value()).toBe("@S7@");
   });
 
   it("opens the selected source", async () => {
-    const openSource = vi.fn();
+    const openTab = vi.fn();
     await render(InputSourceXrefComponent, {
       bindings: [
         inputBinding("workingDatabase", signal(newGedcomDatabase())),
         inputBinding("value", signal("@S3@")),
       ],
-      providers: [{ provide: GEDCOM_EDITOR, useValue: { openSource } }],
+      providers: [{ provide: GEDCOM_EDITOR, useValue: { openTab } }],
       waitForStableOnRender: true,
     });
 
     screen.getByRole("button", { name: /Edit/ }).click();
 
-    expect(openSource).toHaveBeenCalledWith("@S3@");
+    expect(openTab).toHaveBeenCalledWith({ type: "SOUR", xref: "@S3@" });
   });
 
   it("disables Edit until a source is selected", async () => {

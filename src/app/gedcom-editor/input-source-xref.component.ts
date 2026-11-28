@@ -36,7 +36,7 @@ export class InputSourceXrefComponent implements FormValueControl<string> {
 
   createNewSource() {
     if (this.gedcomEditor) {
-      this.value.set(this.gedcomEditor.openNewSource());
+      this.value.set(this.gedcomEditor.openNewRecord("SOUR"));
     }
   }
 

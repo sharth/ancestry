@@ -6,16 +6,9 @@ export interface TabInformation {
 }
 
 export interface GedcomEditorInterface {
-  openNewIndividual(): string;
-  openIndividual(xref: string): void;
-  openNewMultimedia(): string;
-  openMultimedia(xref: string): void;
-  openNewRepository(): string;
-  openRepository(xref: string): void;
-  openNewSource(): string;
-  openSource(xref: string): void;
-  openNewFamily(): string;
-  openFamily(xref: string): void;
+  /** Creates an empty record of this type, opens its tab, and returns its xref. */
+  openNewRecord(type: TabInformation["type"]): string;
+  openTab(tabInformation: TabInformation): void;
 }
 
 export const GEDCOM_EDITOR = new InjectionToken<GedcomEditorInterface>(

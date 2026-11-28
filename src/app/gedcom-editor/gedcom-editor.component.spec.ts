@@ -153,7 +153,7 @@ describe("GedcomEditorComponent Integration", () => {
         }),
       );
 
-      const xref = component.openNewSource();
+      const xref = component.openNewRecord("SOUR");
 
       expect(component.workingDatabase().individuals["@I0@"]?.names).toEqual([
         newGedcomName({ givenName: "John", surname: "Doe" }),
@@ -305,7 +305,7 @@ describe("GedcomEditorComponent Integration", () => {
       let filePath: string;
 
       beforeEach(() => {
-        xref = component.openNewMultimedia();
+        xref = component.openNewRecord("OBJE");
         filePath = `${xref.replaceAll("@", "")} Census.png`;
         component.updateWorkingDatabase((database) =>
           produce(database, (draft) => {

@@ -34,7 +34,7 @@ export class InputIndividualXrefComponent implements FormValueControl<string> {
 
   createNewIndividual() {
     if (this.gedcomEditor) {
-      this.value.set(this.gedcomEditor.openNewIndividual());
+      this.value.set(this.gedcomEditor.openNewRecord("INDI"));
     }
   }
 

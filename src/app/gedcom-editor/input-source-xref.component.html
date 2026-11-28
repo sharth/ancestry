@@ -32,7 +32,7 @@
     type="button"
     class="btn btn-sm btn-outline-secondary text-nowrap"
     [disabled]="!gedcomEditor || !value()"
-    (click)="gedcomEditor?.openSource(value())"
+    (click)="gedcomEditor?.openTab({ type: 'SOUR', xref: value() })"
     title="Edit this source in a session tab"
   >
     <i class="bi bi-pencil"></i> Edit
