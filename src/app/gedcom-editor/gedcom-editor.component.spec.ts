@@ -191,7 +191,7 @@ describe("GedcomEditorComponent Integration", () => {
     });
 
     it("keeps edits made before the delete when it's undone", () => {
-      component.workingDatabase.update((database) =>
+      component.updateWorkingDatabase((database) =>
         produce(database, (draft) => {
           const individual = draft.individuals["@I1@"];
           assert(individual);
@@ -292,7 +292,7 @@ describe("GedcomEditorComponent Integration", () => {
       beforeEach(() => {
         xref = component.openNewMultimedia();
         filePath = `${xref.replaceAll("@", "")} Census.png`;
-        component.workingDatabase.update((database) =>
+        component.updateWorkingDatabase((database) =>
           produce(database, (draft) => {
             const multimedia = draft.multimedias[xref];
             assert(multimedia);
@@ -424,7 +424,7 @@ describe("GedcomEditorComponent unlinked multimedia files", () => {
   });
 
   function setFilePath(xref: string, filePath: string) {
-    component.workingDatabase.update((database) =>
+    component.updateWorkingDatabase((database) =>
       produce(database, (draft) => {
         const multimedia = draft.multimedias[xref];
         assert(multimedia);

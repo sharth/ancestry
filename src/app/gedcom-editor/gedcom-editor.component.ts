@@ -101,28 +101,41 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // later with openTab().
   readonly openTabs = linkedSignal(() => this.initialTabs());
 
-  // The GedcomDatabase that the form edits, and that submitting saves. It
-  // starts from ancestryDatabase(), with a new record for each of
-  // initialTabs() that isn't in it yet. The openNew*() methods add the
-  // records they create.
-  readonly workingDatabase = linkedSignal(() =>
-    withNewRecords(this.ancestryDatabase(), this.initialTabs()),
-  );
+  // Everything the editor edits, reset whenever the file is reloaded:
+  // - working: the GedcomDatabase that the form edits, and that submitting
+  //   saves. It starts from ancestryDatabase(), with a new record for each
+  //   of initialTabs() that isn't in it yet. The openNew*() methods add the
+  //   records they create.
+  // - deleted: the records deleted in this session. Deleting moves a record
+  //   out of working into here, and undoDelete() moves it back with its
+  //   edits. Its tab stays open, showing a "Deleted" card instead of a form.
+  // Keeping both in one signal lets delete and undo move a record in one
+  // update, while working never holds a deleted record.
+  readonly editorState = linkedSignal<EditorState>(() => ({
+    working: withNewRecords(this.ancestryDatabase(), this.initialTabs()),
+    deleted: newGedcomDatabase(),
+  }));
+  readonly workingDatabase = computed(() => this.editorState().working);
+  readonly deletedDatabase = computed(() => this.editorState().deleted);
 
-  // The records deleted in this session. Deleting moves a record out of
-  // workingDatabase() into here, and undoDelete() moves it back with its
-  // edits. Its tab stays open, showing a "Deleted" card instead of a form.
-  // It starts over empty whenever the file is reloaded.
-  readonly deletedDatabase = linkedSignal<GedcomDatabase>(() => {
-    this.ancestryDatabase();
-    return newGedcomDatabase();
-  });
+  updateWorkingDatabase(update: (database: GedcomDatabase) => GedcomDatabase) {
+    this.editorState.update((state) => ({
+      ...state,
+      working: update(state.working),
+    }));
+  }
 
   // Signal Forms only creates a field node when something reads it, so this
   // costs nothing for records that aren't open. That relies on
   // patches/@angular+forms+*.patch until angular/angular#70627 is
   // fixed; without it, the form builds a node for every field in the file.
-  readonly form = form(this.workingDatabase);
+  // The deleted records are never bound, so only working gets fields.
+  private readonly editorForm = form(this.editorState);
+  // A getter, since reading a child field reads the model, and the inputs
+  // aren't set yet while the component is being constructed.
+  get form() {
+    return this.editorForm.working;
+  }
 
   readonly differences = computed(() => {
     // Every record currently open as a tab should show its Gedcom, even if
@@ -195,7 +208,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   }
 
   private openNewTab(tabInformation: TabInformation) {
-    this.workingDatabase.update((database) =>
+    this.updateWorkingDatabase((database) =>
       withNewRecords(database, [tabInformation]),
     );
     this.openTab(tabInformation);
@@ -242,9 +255,8 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // tab stays open, so undoDelete() can bring it back. Deleting a family
   // also takes it out of its members' FAMS/FAMC, and undo adds it back.
   deleteRecord({ type, xref }: TabInformation) {
-    const result = produce(
-      { working: this.workingDatabase(), deleted: this.deletedDatabase() },
-      ({ working, deleted }) => {
+    this.editorState.update(
+      produce(({ working, deleted }) => {
         switch (type) {
           case "INDI":
             moveRecord(working.individuals, deleted.individuals, xref);
@@ -287,16 +299,13 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
             moveRecord(working.submitters, deleted.submitters, xref);
             break;
         }
-      },
+      }),
     );
-    this.workingDatabase.set(result.working);
-    this.deletedDatabase.set(result.deleted);
   }
 
   undoDelete({ type, xref }: TabInformation) {
-    const result = produce(
-      { working: this.workingDatabase(), deleted: this.deletedDatabase() },
-      ({ working, deleted }) => {
+    this.editorState.update(
+      produce(({ working, deleted }) => {
         switch (type) {
           case "INDI":
             moveRecord(deleted.individuals, working.individuals, xref);
@@ -335,10 +344,8 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
             moveRecord(deleted.submitters, working.submitters, xref);
             break;
         }
-      },
+      }),
     );
-    this.workingDatabase.set(result.working);
-    this.deletedDatabase.set(result.deleted);
   }
 
   tabIcon(tabInformation: TabInformation): string {
@@ -447,7 +454,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     }
     // They're in the data folder now, so don't copy them again (say, if
     // saving fails and the user submits again).
-    this.workingDatabase.update((database) =>
+    this.updateWorkingDatabase((database) =>
       produce(database, (draft) => {
         for (const multimedia of Object.values(draft.multimedias)) {
           delete multimedia.pendingFile;
@@ -461,7 +468,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     // flag) dirty in response to a real control-originated value change --
     // typing into a bound input, or a custom FormValueControl emitting a
     // new value -- not in response to a programmatic signal update like
-    // workingDatabase.update() in openNewTab(). That makes it the right
+    // updateWorkingDatabase() in openNewTab(). That makes it the right
     // signal for "did the user actually change anything", unlike
     // differences() (which also reflects unrelated, by-design differences
     // between the working database and the file on disk, such as the
@@ -518,6 +525,11 @@ function findRecord(
   { type, xref }: TabInformation,
 ): GedcomRecordOfAnyType | undefined {
   return database[recordsKeys[type]][xref];
+}
+
+interface EditorState {
+  working: GedcomDatabase;
+  deleted: GedcomDatabase;
 }
 
 // Moves the record at `xref` from one of a database's maps to the same map
