@@ -101,6 +101,10 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // later with openTab().
   readonly openTabs = linkedSignal(() => this.initialTabs());
 
+  readonly activeTab = linkedSignal<TabInformation | undefined>(
+    () => this.openTabs()[0],
+  );
+
   // Everything the editor edits, reset whenever the file is reloaded:
   // - working: the GedcomDatabase that the form edits, and that submitting
   //   saves. It starts from ancestryDatabase(), with a new record for each
@@ -138,11 +142,8 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   }
 
   readonly differences = computed(() => {
-    // Every record currently open as a tab should show its Gedcom, even if
-    // the user hasn't changed anything -- otherwise opening an unedited
-    // record just hides the Gedcom Delta section entirely. Records that
-    // aren't open only show up here when they genuinely differ (e.g. an
-    // incidental header DATE/VERS stamp, or another tab's edits).
+    // Open records are always shown, even unedited. Other records only show
+    // when they differ (e.g. the header's DATE/VERS stamp).
     const openXrefs = new Set(this.openTabs().map((tab) => tab.xref));
     const gedcom = this.ancestryService.gedcomResource.value();
     return diffGedcomDatabase(
@@ -153,9 +154,37 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     );
   });
 
-  readonly activeTab = linkedSignal<TabInformation | undefined>(
-    () => this.openTabs()[0],
+  // Multimedia records with a pending file (see GedcomMultimedia.pendingFile)
+  // that submit will copy to their file path. Shown alongside the GEDCOM
+  // delta, since it's part of what submit writes.
+  readonly pendingMultimedias = computed(() =>
+    Object.values(this.workingDatabase().multimedias).filter(
+      (multimedia): multimedia is GedcomMultimedia & { pendingFile: File } =>
+        multimedia.pendingFile !== undefined,
+    ),
   );
+
+  // Files a multimedia record linked to before this edit but won't after
+  // it. Submit never deletes them; they're listed alongside the GEDCOM delta
+  // so it's clear they stay in the data folder, and whether any other
+  // record still links to them.
+  readonly unlinkedMultimediaFiles = computed<
+    { xref: string; oldPath: string; stillLinkedFrom: string[] }[]
+  >(() => {
+    const original = this.ancestryDatabase().multimedias;
+    const working = Object.values(this.workingDatabase().multimedias);
+    return Object.values(original).flatMap((multimedia) => {
+      const oldPath = multimedia.filePath;
+      const updated = working.find((m) => m.xref === multimedia.xref);
+      if (!oldPath || updated?.filePath === oldPath) {
+        return [];
+      }
+      const stillLinkedFrom = working
+        .filter((m) => m.filePath === oldPath)
+        .map((m) => m.xref.replace(/^@(.*)@$/, "$1"));
+      return [{ xref: multimedia.xref, oldPath, stillLinkedFrom }];
+    });
+  });
 
   openNewIndividual(): string {
     const xref = calculateNextIndividualXref(this.workingDatabase());
@@ -216,39 +245,12 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
 
   openTab(tabInformation: TabInformation) {
     // Include the xref in the list of editable tabs.
-    if (
-      !this.openTabs().some(
-        (other) =>
-          other.type == tabInformation.type &&
-          other.xref == tabInformation.xref,
-      )
-    ) {
+    if (!this.openTabs().some((other) => sameTab(other, tabInformation))) {
       this.openTabs.update((openTabs) => [...openTabs, tabInformation]);
     }
 
     // Switch to this xref's tab.
     this.activeTab.set(tabInformation);
-  }
-
-  deleteRecordLabel(tabInformation: TabInformation): string {
-    switch (tabInformation.type) {
-      case "INDI":
-        return "individual";
-      case "FAM":
-        return "family";
-      case "SOUR":
-        return "source";
-      case "REPO":
-        return "repository";
-      case "OBJE":
-        return "multimedia";
-      case "SUBM":
-        return "submitter";
-    }
-  }
-
-  isDeleted(tab: TabInformation): boolean {
-    return findRecord(this.deletedDatabase(), tab) !== undefined;
   }
 
   // Moves the record out of workingDatabase() into deletedDatabase(). Its
@@ -348,6 +350,31 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     );
   }
 
+  isActiveTab(tab: TabInformation): boolean {
+    return sameTab(this.activeTab(), tab);
+  }
+
+  deleteRecordLabel(tabInformation: TabInformation): string {
+    switch (tabInformation.type) {
+      case "INDI":
+        return "individual";
+      case "FAM":
+        return "family";
+      case "SOUR":
+        return "source";
+      case "REPO":
+        return "repository";
+      case "OBJE":
+        return "multimedia";
+      case "SUBM":
+        return "submitter";
+    }
+  }
+
+  isDeleted(tab: TabInformation): boolean {
+    return findRecord(this.deletedDatabase(), tab) !== undefined;
+  }
+
   tabIcon(tabInformation: TabInformation): string {
     switch (tabInformation.type) {
       case "INDI":
@@ -404,38 +431,6 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     }
   }
 
-  // Multimedia records with a pending file (see GedcomMultimedia.pendingFile)
-  // that submit will copy to their file path. Shown alongside the GEDCOM
-  // delta, since it's part of what submit writes.
-  readonly pendingMultimedias = computed(() =>
-    Object.values(this.workingDatabase().multimedias).filter(
-      (multimedia): multimedia is GedcomMultimedia & { pendingFile: File } =>
-        multimedia.pendingFile !== undefined,
-    ),
-  );
-
-  // Files a multimedia record linked to before this edit but won't after
-  // it. Submit never deletes them; they're listed alongside the GEDCOM delta
-  // so it's clear they stay in the data folder, and whether any other
-  // record still links to them.
-  readonly unlinkedMultimediaFiles = computed<
-    { xref: string; oldPath: string; stillLinkedFrom: string[] }[]
-  >(() => {
-    const original = this.ancestryDatabase().multimedias;
-    const working = Object.values(this.workingDatabase().multimedias);
-    return Object.values(original).flatMap((multimedia) => {
-      const oldPath = multimedia.filePath;
-      const updated = working.find((m) => m.xref === multimedia.xref);
-      if (!oldPath || updated?.filePath === oldPath) {
-        return [];
-      }
-      const stillLinkedFrom = working
-        .filter((m) => m.filePath === oldPath)
-        .map((m) => m.xref.replace(/^@(.*)@$/, "$1"));
-      return [{ xref: multimedia.xref, oldPath, stillLinkedFrom }];
-    });
-  });
-
   // Copies each pending file to its record's file path. Checks them all
   // first, so a bad or taken path throws before anything is written.
   private async copyPendingMultimediaFiles(): Promise<void> {
@@ -464,16 +459,8 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   }
 
   hasUnsavedChanges(): boolean {
-    // Signal Forms only marks a field (and the form's own aggregate dirty
-    // flag) dirty in response to a real control-originated value change --
-    // typing into a bound input, or a custom FormValueControl emitting a
-    // new value -- not in response to a programmatic signal update like
-    // updateWorkingDatabase() in openNewTab(). That makes it the right
-    // signal for "did the user actually change anything", unlike
-    // differences() (which also reflects unrelated, by-design differences
-    // between the working database and the file on disk, such as the
-    // header getting a fresh DATE/VERS stamp on every save). A delete
-    // removes the record's form fields, so deletes are checked separately.
+    // dirty() only flips on user edits, not on programmatic updates such as
+    // openNewTab(). A delete removes the record's fields, so check those too.
     return (
       this.form().dirty() ||
       Object.values(recordsKeys).some(
@@ -483,11 +470,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   }
 
   async submitForm(event: Event) {
-    // Without this, the native <form> falls back to its default submit
-    // behavior -- a real browser navigation to the current URL -- which
-    // races the async save below and trips the browser's own
-    // beforeunload prompt (GedcomEditorDialogComponent.onBeforeUnload)
-    // before the save has finished.
+    // Otherwise the native submit navigates away mid-save.
     event.preventDefault();
     // Any failure (a taken path, a write error) leaves the dialog open with
     // the edits intact, so the user can fix it and submit again.
@@ -525,6 +508,13 @@ function findRecord(
   { type, xref }: TabInformation,
 ): GedcomRecordOfAnyType | undefined {
   return database[recordsKeys[type]][xref];
+}
+
+function sameTab(
+  tab: TabInformation | undefined,
+  other: TabInformation,
+): boolean {
+  return tab?.type === other.type && tab.xref === other.xref;
 }
 
 interface EditorState {
