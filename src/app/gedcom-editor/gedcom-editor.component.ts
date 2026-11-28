@@ -17,10 +17,7 @@ import {
 } from "../../gedcom/gedcomDatabase";
 import { type GedcomFamily, newGedcomFamily } from "../../gedcom/gedcomFamily";
 import { newGedcomIndividual } from "../../gedcom/gedcomIndividual";
-import {
-  type GedcomMultimedia,
-  newGedcomMultimedia,
-} from "../../gedcom/gedcomMultimedia";
+import { newGedcomMultimedia } from "../../gedcom/gedcomMultimedia";
 import { displayGedcomName } from "../../gedcom/gedcomName";
 import { newGedcomRepository } from "../../gedcom/gedcomRepository";
 import { newGedcomSource } from "../../gedcom/gedcomSource";
@@ -37,6 +34,10 @@ import {
 } from "../../util/next-xref";
 import { GedcomDiffComponent } from "../gedcom-diff/gedcom-diff.component";
 import {
+  EditorMultimediaFilesComponent,
+  multimediasWithPendingFile,
+} from "./editor-multimedia-files.component";
+import {
   GEDCOM_EDITOR,
   type GedcomEditorInterface,
   type TabInformation,
@@ -51,6 +52,7 @@ import { OpenExistingRecordComponent } from "./open-existing-record.component";
 @Component({
   selector: "app-gedcom-editor",
   imports: [
+    EditorMultimediaFilesComponent,
     FormField,
     GedcomDiffComponent,
     InputFamilyComponent,
@@ -146,38 +148,6 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
       this.workingDatabase(),
       openXrefs,
     );
-  });
-
-  // Multimedia records with a pending file (see GedcomMultimedia.pendingFile)
-  // that submit will copy to their file path. Shown alongside the GEDCOM
-  // delta, since it's part of what submit writes.
-  readonly pendingMultimedias = computed(() =>
-    Object.values(this.workingDatabase().multimedias).filter(
-      (multimedia): multimedia is GedcomMultimedia & { pendingFile: File } =>
-        multimedia.pendingFile !== undefined,
-    ),
-  );
-
-  // Files a multimedia record linked to before this edit but won't after
-  // it. Submit never deletes them; they're listed alongside the GEDCOM delta
-  // so it's clear they stay in the data folder, and whether any other
-  // record still links to them.
-  readonly unlinkedMultimediaFiles = computed<
-    { xref: string; oldPath: string; stillLinkedFrom: string[] }[]
-  >(() => {
-    const original = this.ancestryDatabase().multimedias;
-    const working = Object.values(this.workingDatabase().multimedias);
-    return Object.values(original).flatMap((multimedia) => {
-      const oldPath = multimedia.filePath;
-      const updated = working.find((m) => m.xref === multimedia.xref);
-      if (!oldPath || updated?.filePath === oldPath) {
-        return [];
-      }
-      const stillLinkedFrom = working
-        .filter((m) => m.filePath === oldPath)
-        .map((m) => m.xref.replace(/^@(.*)@$/, "$1"));
-      return [{ xref: multimedia.xref, oldPath, stillLinkedFrom }];
-    });
   });
 
   openNewIndividual(): string {
@@ -319,7 +289,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // Copies each pending file to its record's file path. Checks them all
   // first, so a bad or taken path throws before anything is written.
   private async copyPendingMultimediaFiles(): Promise<void> {
-    const pending = this.pendingMultimedias();
+    const pending = multimediasWithPendingFile(this.workingDatabase());
     for (const { filePath } of pending) {
       const problem = multimediaFilePathProblem(filePath);
       if (problem) {
