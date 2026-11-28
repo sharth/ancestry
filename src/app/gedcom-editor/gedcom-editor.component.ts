@@ -101,6 +101,10 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // later with openTab().
   readonly openTabs = linkedSignal(() => this.initialTabs());
 
+  readonly activeTab = linkedSignal<TabInformation | undefined>(
+    () => this.openTabs()[0],
+  );
+
   // Everything the editor edits, reset whenever the file is reloaded:
   // - working: the GedcomDatabase that the form edits, and that submitting
   //   saves. It starts from ancestryDatabase(), with a new record for each
@@ -153,9 +157,37 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     );
   });
 
-  readonly activeTab = linkedSignal<TabInformation | undefined>(
-    () => this.openTabs()[0],
+  // Multimedia records with a pending file (see GedcomMultimedia.pendingFile)
+  // that submit will copy to their file path. Shown alongside the GEDCOM
+  // delta, since it's part of what submit writes.
+  readonly pendingMultimedias = computed(() =>
+    Object.values(this.workingDatabase().multimedias).filter(
+      (multimedia): multimedia is GedcomMultimedia & { pendingFile: File } =>
+        multimedia.pendingFile !== undefined,
+    ),
   );
+
+  // Files a multimedia record linked to before this edit but won't after
+  // it. Submit never deletes them; they're listed alongside the GEDCOM delta
+  // so it's clear they stay in the data folder, and whether any other
+  // record still links to them.
+  readonly unlinkedMultimediaFiles = computed<
+    { xref: string; oldPath: string; stillLinkedFrom: string[] }[]
+  >(() => {
+    const original = this.ancestryDatabase().multimedias;
+    const working = Object.values(this.workingDatabase().multimedias);
+    return Object.values(original).flatMap((multimedia) => {
+      const oldPath = multimedia.filePath;
+      const updated = working.find((m) => m.xref === multimedia.xref);
+      if (!oldPath || updated?.filePath === oldPath) {
+        return [];
+      }
+      const stillLinkedFrom = working
+        .filter((m) => m.filePath === oldPath)
+        .map((m) => m.xref.replace(/^@(.*)@$/, "$1"));
+      return [{ xref: multimedia.xref, oldPath, stillLinkedFrom }];
+    });
+  });
 
   openNewIndividual(): string {
     const xref = calculateNextIndividualXref(this.workingDatabase());
@@ -222,31 +254,6 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
 
     // Switch to this xref's tab.
     this.activeTab.set(tabInformation);
-  }
-
-  isActiveTab(tab: TabInformation): boolean {
-    return sameTab(this.activeTab(), tab);
-  }
-
-  deleteRecordLabel(tabInformation: TabInformation): string {
-    switch (tabInformation.type) {
-      case "INDI":
-        return "individual";
-      case "FAM":
-        return "family";
-      case "SOUR":
-        return "source";
-      case "REPO":
-        return "repository";
-      case "OBJE":
-        return "multimedia";
-      case "SUBM":
-        return "submitter";
-    }
-  }
-
-  isDeleted(tab: TabInformation): boolean {
-    return findRecord(this.deletedDatabase(), tab) !== undefined;
   }
 
   // Moves the record out of workingDatabase() into deletedDatabase(). Its
@@ -346,6 +353,31 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     );
   }
 
+  isActiveTab(tab: TabInformation): boolean {
+    return sameTab(this.activeTab(), tab);
+  }
+
+  deleteRecordLabel(tabInformation: TabInformation): string {
+    switch (tabInformation.type) {
+      case "INDI":
+        return "individual";
+      case "FAM":
+        return "family";
+      case "SOUR":
+        return "source";
+      case "REPO":
+        return "repository";
+      case "OBJE":
+        return "multimedia";
+      case "SUBM":
+        return "submitter";
+    }
+  }
+
+  isDeleted(tab: TabInformation): boolean {
+    return findRecord(this.deletedDatabase(), tab) !== undefined;
+  }
+
   tabIcon(tabInformation: TabInformation): string {
     switch (tabInformation.type) {
       case "INDI":
@@ -401,38 +433,6 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
       }
     }
   }
-
-  // Multimedia records with a pending file (see GedcomMultimedia.pendingFile)
-  // that submit will copy to their file path. Shown alongside the GEDCOM
-  // delta, since it's part of what submit writes.
-  readonly pendingMultimedias = computed(() =>
-    Object.values(this.workingDatabase().multimedias).filter(
-      (multimedia): multimedia is GedcomMultimedia & { pendingFile: File } =>
-        multimedia.pendingFile !== undefined,
-    ),
-  );
-
-  // Files a multimedia record linked to before this edit but won't after
-  // it. Submit never deletes them; they're listed alongside the GEDCOM delta
-  // so it's clear they stay in the data folder, and whether any other
-  // record still links to them.
-  readonly unlinkedMultimediaFiles = computed<
-    { xref: string; oldPath: string; stillLinkedFrom: string[] }[]
-  >(() => {
-    const original = this.ancestryDatabase().multimedias;
-    const working = Object.values(this.workingDatabase().multimedias);
-    return Object.values(original).flatMap((multimedia) => {
-      const oldPath = multimedia.filePath;
-      const updated = working.find((m) => m.xref === multimedia.xref);
-      if (!oldPath || updated?.filePath === oldPath) {
-        return [];
-      }
-      const stillLinkedFrom = working
-        .filter((m) => m.filePath === oldPath)
-        .map((m) => m.xref.replace(/^@(.*)@$/, "$1"));
-      return [{ xref: multimedia.xref, oldPath, stillLinkedFrom }];
-    });
-  });
 
   // Copies each pending file to its record's file path. Checks them all
   // first, so a bad or taken path throws before anything is written.
