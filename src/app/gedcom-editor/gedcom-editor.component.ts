@@ -77,12 +77,18 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // `tabs()` with each empty xref resolved to the next available xref for
   // a new record of that type.
   private readonly initialTabs = computed(() => {
-    const database = this.ancestryDatabase();
-    return this.tabs().map((tab): TabInformation =>
-      tab.xref
-        ? tab
-        : { type: tab.type, xref: recordTypes[tab.type].nextXref(database) },
-    );
+    // Each new record is added before the next xref is calculated, so two
+    // new records of the same type don't get the same xref.
+    let database = this.ancestryDatabase();
+    return this.tabs().map((tab): TabInformation => {
+      if (tab.xref) return tab;
+      const newTab = {
+        type: tab.type,
+        xref: recordTypes[tab.type].nextXref(database),
+      };
+      database = withNewRecords(database, [newTab]);
+      return newTab;
+    });
   });
 
   // The records open as tabs in the editor: initialTabs(), plus any opened
