@@ -287,41 +287,32 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   }
 
   tabLabel(tabInformation: TabInformation): string {
-    // A deleted tab keeps its label, so look in deletedDatabase() too.
-    const working = this.workingDatabase();
-    const deleted = this.deletedDatabase();
+    // A deleted tab keeps its label, so read its record from wherever it is.
+    const database = this.isDeleted(tabInformation)
+      ? this.deletedDatabase()
+      : this.workingDatabase();
     const xref = tabInformation.xref;
     switch (tabInformation.type) {
       case "INDI": {
-        const individual =
-          working.individuals[xref] ?? deleted.individuals[xref];
-        return individual?.names[0]
-          ? displayGedcomName(individual.names[0])
-          : `Individual ${xref}`;
+        const name = database.individuals[xref]?.names[0];
+        return name ? displayGedcomName(name) : `Individual ${xref}`;
       }
-      case "FAM": {
+      case "FAM":
         return `Family ${xref}`;
-      }
       case "SOUR": {
-        const source = working.sources[xref] ?? deleted.sources[xref];
+        const source = database.sources[xref];
         return source?.abbr || source?.title || `Source ${xref}`;
       }
-      case "REPO": {
-        const repository =
-          working.repositories[xref] ?? deleted.repositories[xref];
-        return repository?.name || `Repository ${xref}`;
-      }
+      case "REPO":
+        return database.repositories[xref]?.name || `Repository ${xref}`;
       case "OBJE": {
-        const multimedia =
-          working.multimedias[xref] ?? deleted.multimedias[xref];
+        const multimedia = database.multimedias[xref];
         return (
           multimedia?.title || multimedia?.filePath || `Multimedia ${xref}`
         );
       }
-      case "SUBM": {
-        const submitter = working.submitters[xref] ?? deleted.submitters[xref];
-        return submitter?.name || `Submitter ${xref}`;
-      }
+      case "SUBM":
+        return database.submitters[xref]?.name || `Submitter ${xref}`;
     }
   }
 
