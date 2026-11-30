@@ -2,6 +2,7 @@ import { Component, computed, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
+import { sortBy } from "../../util/sort-by";
 import { buildPlaceTree, placeNodeSlugs } from "./places.util";
 
 @Component({
@@ -17,8 +18,6 @@ export class PlacesComponent {
 
   readonly topLevelPlaces = computed(() => {
     const root = buildPlaceTree(this.ancestryDatabase());
-    return Array.from(root.children.values()).sort((a, b) =>
-      a.name.localeCompare(b.name),
-    );
+    return sortBy(root.children.values(), (child) => child.name);
   });
 }

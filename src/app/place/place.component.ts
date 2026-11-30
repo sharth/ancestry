@@ -2,6 +2,7 @@ import { Component, computed, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
+import { sortBy } from "../../util/sort-by";
 import type { PlaceTreeNode } from "../places/places.util";
 import {
   buildPlaceTree,
@@ -42,9 +43,7 @@ export class PlaceComponent {
   readonly children = computed(() => {
     const node = this.node();
     if (!node) return [];
-    return Array.from(node.children.values()).sort((a, b) =>
-      a.name.localeCompare(b.name),
-    );
+    return sortBy(node.children.values(), (child) => child.name);
   });
 
   /** Events recorded anywhere under this place, e.g. visiting Maryland also

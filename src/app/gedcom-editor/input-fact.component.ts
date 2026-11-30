@@ -5,6 +5,7 @@ import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { newGedcomFact, type GedcomFact } from "../../gedcom/gedcomFact";
 import type { GedcomEventMetadata } from "../../gedcom/gedcomFactMetadata";
 import { IdGenerator } from "../../util/id-generator";
+import { sortBy } from "../../util/sort-by";
 import { InputNotesComponent } from "./input-notes.component";
 import { InputSharedWithComponent } from "./input-shared-with.component";
 import { InputSourceCitationsComponent } from "./input-source-citations.component";
@@ -34,10 +35,12 @@ export class InputFactComponent implements FormValueControl<GedcomFact> {
   }
 
   readonly gedcomEventTags = computed(() =>
-    Object.entries(this.tags())
-      .map(([tag, metadata]) => ({ tag, ...metadata }))
-      .sort((a, b) =>
-        a.humanReadableDescription.localeCompare(b.humanReadableDescription),
-      ),
+    sortBy(
+      Object.entries(this.tags()).map(([tag, metadata]) => ({
+        tag,
+        ...metadata,
+      })),
+      (tag) => tag.humanReadableDescription,
+    ),
   );
 }
