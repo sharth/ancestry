@@ -19,6 +19,7 @@ import { IdGenerator } from "../../util/id-generator";
 import { focusLastEntry } from "./focus-last-entry";
 import { GEDCOM_EDITOR } from "./gedcom-editor-interface";
 import { InputMultimediaCropComponent } from "./input-multimedia-crop.component";
+import { recordOptions } from "./record-label";
 
 @Component({
   selector: "app-input-multimedia-links",
@@ -41,8 +42,8 @@ export class InputMultimediaLinksComponent implements FormValueControl<
   readonly form = form(this.value);
   readonly multimediaLinkTitle = multimediaLinkTitle;
 
-  readonly multimedias = computed(() =>
-    Object.values(this.workingDatabase().multimedias),
+  readonly multimediaOptions = computed(() =>
+    recordOptions(this.workingDatabase(), "OBJE"),
   );
 
   setCrop(index: number, crop: GedcomMultimediaCrop | undefined) {

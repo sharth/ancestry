@@ -4,6 +4,7 @@ import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { IdGenerator } from "../../util/id-generator";
 import { GEDCOM_EDITOR } from "./gedcom-editor-interface";
+import { recordOptions } from "./record-label";
 
 @Component({
   selector: "app-input-source-xref",
@@ -19,8 +20,8 @@ export class InputSourceXrefComponent implements FormValueControl<string> {
   readonly value = model<string>("");
   readonly form = form(this.value);
 
-  readonly sources = computed(() =>
-    Object.values(this.workingDatabase().sources),
+  readonly options = computed(() =>
+    recordOptions(this.workingDatabase(), "SOUR"),
   );
 
   createNewSource() {

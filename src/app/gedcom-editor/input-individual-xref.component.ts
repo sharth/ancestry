@@ -1,10 +1,10 @@
-import { Component, inject, input, model } from "@angular/core";
+import { Component, computed, inject, input, model } from "@angular/core";
 import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
-import { displayGedcomName } from "../../gedcom/gedcomName";
 import { IdGenerator } from "../../util/id-generator";
 import { GEDCOM_EDITOR } from "./gedcom-editor-interface";
+import { recordOptions } from "./record-label";
 
 @Component({
   selector: "app-input-individual-xref",
@@ -22,8 +22,9 @@ export class InputIndividualXrefComponent implements FormValueControl<string> {
   readonly value = model<string>("");
   readonly form = form(this.value);
 
-  public readonly Object = Object;
-  public readonly displayGedcomName = displayGedcomName;
+  readonly options = computed(() =>
+    recordOptions(this.workingDatabase(), "INDI"),
+  );
 
   createNewIndividual() {
     if (this.gedcomEditor) {

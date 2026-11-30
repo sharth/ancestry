@@ -87,7 +87,7 @@ describe("InputSourceXrefComponent with an editor", () => {
 });
 
 describe("InputSourceXrefComponent options", () => {
-  it("labels sources by abbreviation, falling back to untitled", async () => {
+  it("labels sources by abbreviation, falling back to type and xref", async () => {
     const database = newGedcomDatabase();
     database.sources = {
       "@S1@": newGedcomSource({ xref: "@S1@", abbr: "Census" }),
@@ -101,8 +101,6 @@ describe("InputSourceXrefComponent options", () => {
     expect(
       screen.getByRole("option", { name: /Census \(@S1@\)/ }),
     ).toBeTruthy();
-    expect(
-      screen.getByRole("option", { name: /Untitled Source \(@S2@\)/ }),
-    ).toBeTruthy();
+    expect(screen.getByRole("option", { name: "Source @S2@" })).toBeTruthy();
   });
 });

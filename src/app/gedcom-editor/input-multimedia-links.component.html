@@ -38,10 +38,8 @@
               [formField]="formEntry.xref"
             >
               <option selected value="">Multimedia...</option>
-              @for (multimedia of multimedias(); track multimedia.xref) {
-                <option value="{{ multimedia.xref }}">
-                  {{ multimedia.title || multimedia.xref }}
-                </option>
+              @for (option of multimediaOptions(); track option.xref) {
+                <option [value]="option.xref">{{ option.label }}</option>
               }
             </select>
             <label [for]="id + '-media-' + $index">Multimedia Record</label>
