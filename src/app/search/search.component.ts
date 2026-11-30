@@ -84,6 +84,7 @@ export class SearchComponent {
       Object.values(database.multimedias).map((m) => ({
         xref: m.xref,
         label: m.title || m.filePath,
+        haystacks: [m.title, m.filePath],
       })),
       query,
     );

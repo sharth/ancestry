@@ -9,6 +9,7 @@ import { newGedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { newGedcomFact } from "../../gedcom/gedcomFact";
 import { newGedcomFamily } from "../../gedcom/gedcomFamily";
 import { newGedcomIndividual } from "../../gedcom/gedcomIndividual";
+import { newGedcomMultimedia } from "../../gedcom/gedcomMultimedia";
 import { newGedcomName } from "../../gedcom/gedcomName";
 import { newGedcomRepository } from "../../gedcom/gedcomRepository";
 import { newGedcomSource } from "../../gedcom/gedcomSource";
@@ -39,6 +40,13 @@ describe("SearchComponent", () => {
     },
     repositories: {
       R1: newGedcomRepository({ xref: "R1", name: "Boston Archive" }),
+    },
+    multimedias: {
+      M1: newGedcomMultimedia({
+        xref: "M1",
+        title: "Family portrait",
+        filePath: "scans/img_0042.jpg",
+      }),
     },
   });
 
@@ -88,6 +96,14 @@ describe("SearchComponent", () => {
 
     expect(component.vm().sources).toEqual([
       expect.objectContaining({ xref: "S2", label: "Census 1900" }),
+    ]);
+  });
+
+  it("finds multimedia by file path, and shows its title as the label", async () => {
+    await renderSearch("img_0042");
+
+    expect(component.vm().multimedias).toEqual([
+      expect.objectContaining({ xref: "M1", label: "Family portrait" }),
     ]);
   });
 
