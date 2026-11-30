@@ -10,17 +10,9 @@
     }
   </ul>
 
-  <div class="position-fixed bottom-0 end-0 rounded-circle m-5">
-    <button
-      type="button"
-      class="btn btn-primary btn-lg bi-plus"
-      aria-label="Add source"
-      (click)="editDialog.showModal()"
-    ></button>
-  </div>
-
-  <app-gedcom-editor-dialog
-    #editDialog
+  <app-gedcom-editor-button
+    icon="plus"
+    label="Add source"
     [tabs]="[{ type: 'SOUR', xref: '' }]"
     [ancestryDatabase]="ancestryDatabase()"
   />

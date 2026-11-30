@@ -1,0 +1,14 @@
+<div class="position-fixed bottom-0 end-0 rounded-circle m-5">
+  <button
+    type="button"
+    class="btn btn-primary btn-lg"
+    [class]="'bi-' + icon()"
+    [attr.aria-label]="label()"
+    (click)="editDialog().showModal()"
+  ></button>
+</div>
+
+<app-gedcom-editor-dialog
+  [tabs]="tabs()"
+  [ancestryDatabase]="ancestryDatabase()"
+/>

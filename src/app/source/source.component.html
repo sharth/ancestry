@@ -21,17 +21,9 @@
 
   <router-outlet />
 
-  <div class="position-fixed bottom-0 end-0 rounded-circle m-5">
-    <button
-      type="button"
-      class="btn btn-primary btn-lg bi-pencil"
-      aria-label="Edit source"
-      (click)="editDialog.showModal()"
-    ></button>
-  </div>
-
-  <app-gedcom-editor-dialog
-    #editDialog
+  <app-gedcom-editor-button
+    icon="pencil"
+    label="Edit source"
     [tabs]="[{ type: 'SOUR', xref: xref() }]"
     [ancestryDatabase]="ancestryDatabase()"
   />

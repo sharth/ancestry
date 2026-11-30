@@ -6,13 +6,13 @@ import {
   surname,
   type GedcomIndividual,
 } from "../../gedcom/gedcomIndividual";
-import { GedcomEditorDialogComponent } from "../gedcom-editor-dialog/gedcom-editor-dialog.component";
+import { GedcomEditorButtonComponent } from "../gedcom-editor-button/gedcom-editor-button.component";
 import { IndividualLinkComponent } from "../individual-link/individual-link.component";
 import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 
 @Component({
   selector: "app-individuals",
-  imports: [IndividualLinkComponent, GedcomEditorDialogComponent],
+  imports: [IndividualLinkComponent, GedcomEditorButtonComponent],
   templateUrl: "./individuals.component.html",
   styleUrl: "./individuals.component.css",
 })
@@ -20,10 +20,10 @@ export class IndividualsComponent implements ComponentWithUnsavedChanges {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
 
-  readonly editDialog = viewChild<GedcomEditorDialogComponent>("editDialog");
+  readonly gedcomEditorButton = viewChild(GedcomEditorButtonComponent);
 
   hasUnsavedChanges(): boolean {
-    return this.editDialog()?.hasUnsavedChanges() ?? false;
+    return this.gedcomEditorButton()?.hasUnsavedChanges() ?? false;
   }
 
   readonly vm = computed(() => {
