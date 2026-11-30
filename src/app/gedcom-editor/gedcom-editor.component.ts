@@ -97,13 +97,12 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // new records of the same type don't get the same xref.
   private readonly initialState = computed(() => {
     let database = this.ancestryDatabase();
-    const tabs = this.tabs().map((tab): TabInformation => {
-      const resolved = tab.xref
-        ? tab
-        : { type: tab.type, xref: recordTypes[tab.type].nextXref(database) };
-      database = withNewRecord(database, resolved);
-      return resolved;
-    });
+    const tabs: TabInformation[] = [];
+    for (const { type, xref } of this.tabs()) {
+      const tab = { type, xref: xref || recordTypes[type].nextXref(database) };
+      tabs.push(tab);
+      database = withNewRecord(database, tab);
+    }
     return { tabs, database };
   });
 
