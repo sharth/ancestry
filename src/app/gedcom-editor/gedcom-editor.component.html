@@ -17,7 +17,7 @@
             [class.btn-outline-secondary]="!itemActive"
             (click)="openTab(item)"
           >
-            <i class="bi me-1" [class]="tabIcon(item)"></i>
+            <i class="bi me-1" [class]="recordTypes[item.type].icon"></i>
             <span [class.text-decoration-line-through]="itemDeleted">{{
               tabLabel(item)
             }}</span>
@@ -28,7 +28,7 @@
               class="btn btn-sm"
               [class.btn-primary]="itemActive"
               [class.btn-outline-secondary]="!itemActive"
-              [attr.aria-label]="'Undo delete ' + deleteRecordLabel(item)"
+              [attr.aria-label]="'Undo delete ' + recordTypes[item.type].label"
               title="Undo delete"
               (click)="undoDelete(item)"
             >
@@ -40,7 +40,7 @@
               class="btn btn-sm"
               [class.btn-primary]="itemActive"
               [class.btn-outline-secondary]="!itemActive"
-              [attr.aria-label]="'Delete ' + deleteRecordLabel(item)"
+              [attr.aria-label]="'Delete ' + recordTypes[item.type].label"
               title="Delete"
               (click)="deleteRecord(item)"
             >
@@ -94,9 +94,9 @@
                 <i class="bi bi-trash me-1"></i>Deleted
               </h3>
               <p class="card-text">
-                This {{ deleteRecordLabel(tabInformation) }} will be removed
-                from the file when you save. Undo brings it back with any edits
-                you made to it.
+                This {{ recordTypes[tabInformation.type].label }} will be
+                removed from the file when you save. Undo brings it back with
+                any edits you made to it.
               </p>
               @if (tabInformation.type === "FAM") {
                 <p class="card-text">

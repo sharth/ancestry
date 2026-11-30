@@ -211,16 +211,8 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     return sameTab(this.activeTab(), tab);
   }
 
-  deleteRecordLabel(tabInformation: TabInformation): string {
-    return recordTypes[tabInformation.type].label;
-  }
-
-  isDeleted(tab: TabInformation): boolean {
-    return findRecord(this.deletedDatabase(), tab) !== undefined;
-  }
-
-  tabIcon(tabInformation: TabInformation): string {
-    return recordTypes[tabInformation.type].icon;
+  isDeleted({ type, xref }: TabInformation): boolean {
+    return this.deletedDatabase()[recordTypes[type].key][xref] !== undefined;
   }
 
   tabLabel(tabInformation: TabInformation): string {
@@ -368,16 +360,6 @@ const recordTypes = {
     nextXref: (database: GedcomDatabase) => string;
   }
 >;
-
-type GedcomRecordOfAnyType =
-  GedcomDatabase[(typeof recordTypes)[keyof typeof recordTypes]["key"]][string];
-
-function findRecord(
-  database: GedcomDatabase,
-  { type, xref }: TabInformation,
-): GedcomRecordOfAnyType | undefined {
-  return database[recordTypes[type].key][xref];
-}
 
 function sameTab(
   tab: TabInformation | undefined,
