@@ -87,6 +87,17 @@ describe("GedcomEditorComponent Integration", () => {
       fixture.componentRef.setInput("tabs", [{ type: "INDI", xref: "" }]);
       expect(component.openTabs()).toEqual([{ type: "INDI", xref: "@I1@" }]);
     });
+    it("gives each new individual its own xref", () => {
+      fixture.componentRef.setInput("tabs", [
+        { type: "INDI", xref: "" },
+        { type: "INDI", xref: "" },
+      ]);
+      const [first, second] = component.openTabs().map((tab) => tab.xref);
+      expect(first).not.toEqual(second);
+      expect(Object.keys(component.workingDatabase().individuals)).toEqual(
+        expect.arrayContaining([first, second]),
+      );
+    });
     it("keeps a provided xref as-is", () => {
       fixture.componentRef.setInput("tabs", [
         { type: "SOUR", xref: "@SOUR300@" },
