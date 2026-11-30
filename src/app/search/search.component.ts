@@ -67,7 +67,9 @@ export class SearchComponent {
     const sources = this.searchByLabel(
       Object.values(database.sources).map((s) => ({
         xref: s.xref,
-        label: s.title,
+        // Shown as everywhere else (abbreviation first), but found by either.
+        label: s.abbr || s.title,
+        haystacks: [s.abbr, s.title],
       })),
       query,
     );
@@ -82,6 +84,7 @@ export class SearchComponent {
       Object.values(database.multimedias).map((m) => ({
         xref: m.xref,
         label: m.title || m.filePath,
+        haystacks: [m.title, m.filePath],
       })),
       query,
     );
@@ -157,12 +160,12 @@ export class SearchComponent {
   }
 
   private searchByLabel(
-    items: { xref: string; label: string }[],
+    items: { xref: string; label: string; haystacks?: string[] }[],
     query: string,
   ): LinkResult[] {
     const results: LinkResult[] = [];
     for (const item of items) {
-      const rank = matchRank(item.label, query);
+      const rank = bestMatchRank(item.haystacks ?? [item.label], query);
       if (rank !== undefined) {
         results.push({ xref: item.xref, label: item.label, rank });
       }
