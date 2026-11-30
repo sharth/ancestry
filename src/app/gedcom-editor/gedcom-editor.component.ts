@@ -77,23 +77,17 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // `tabs()` with each empty xref resolved to the next available xref for
   // a new record of that type.
   private readonly initialTabs = computed(() => {
-    const database = this.ancestryDatabase();
+    // Each new record is added before the next xref is calculated, so two
+    // new records of the same type don't get the same xref.
+    let database = this.ancestryDatabase();
     return this.tabs().map((tab): TabInformation => {
       if (tab.xref) return tab;
-      switch (tab.type) {
-        case "INDI":
-          return { type: "INDI", xref: calculateNextIndividualXref(database) };
-        case "SOUR":
-          return { type: "SOUR", xref: calculateNextSourceXref(database) };
-        case "OBJE":
-          return { type: "OBJE", xref: calculateNextMultimediaXref(database) };
-        case "REPO":
-          return { type: "REPO", xref: calculateNextRepositoryXref(database) };
-        case "FAM":
-          return { type: "FAM", xref: calculateNextFamilyXref(database) };
-        case "SUBM":
-          return { type: "SUBM", xref: calculateNextSubmitterXref(database) };
-      }
+      const newTab = {
+        type: tab.type,
+        xref: recordTypes[tab.type].nextXref(database),
+      };
+      database = withNewRecords(database, [newTab]);
+      return newTab;
     });
   });
 
@@ -355,20 +349,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   }
 
   deleteRecordLabel(tabInformation: TabInformation): string {
-    switch (tabInformation.type) {
-      case "INDI":
-        return "individual";
-      case "FAM":
-        return "family";
-      case "SOUR":
-        return "source";
-      case "REPO":
-        return "repository";
-      case "OBJE":
-        return "multimedia";
-      case "SUBM":
-        return "submitter";
-    }
+    return recordTypes[tabInformation.type].label;
   }
 
   isDeleted(tab: TabInformation): boolean {
@@ -376,20 +357,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   }
 
   tabIcon(tabInformation: TabInformation): string {
-    switch (tabInformation.type) {
-      case "INDI":
-        return "bi-person";
-      case "FAM":
-        return "bi-people";
-      case "SOUR":
-        return "bi-journal-bookmark";
-      case "REPO":
-        return "bi-building";
-      case "OBJE":
-        return "bi-image";
-      case "SUBM":
-        return "bi-person-gear";
-    }
+    return recordTypes[tabInformation.type].icon;
   }
 
   tabLabel(tabInformation: TabInformation): string {
@@ -463,8 +431,8 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     // openNewTab(). A delete removes the record's fields, so check those too.
     return (
       this.form().dirty() ||
-      Object.values(recordsKeys).some(
-        (key) => Object.keys(this.deletedDatabase()[key]).length !== 0,
+      Object.values(recordTypes).some(
+        ({ key }) => Object.keys(this.deletedDatabase()[key]).length !== 0,
       )
     );
   }
@@ -490,24 +458,70 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   }
 }
 
-// Which of a GedcomDatabase's maps holds each type of record.
-const recordsKeys = {
-  INDI: "individuals",
-  FAM: "families",
-  SOUR: "sources",
-  REPO: "repositories",
-  OBJE: "multimedias",
-  SUBM: "submitters",
-} as const satisfies Record<TabInformation["type"], keyof GedcomDatabase>;
+// For each type of record: which of a GedcomDatabase's maps holds it, how
+// the editor shows it, and how to create a new one.
+const recordTypes = {
+  INDI: {
+    key: "individuals",
+    label: "individual",
+    icon: "bi-person",
+    newRecord: newGedcomIndividual,
+    nextXref: calculateNextIndividualXref,
+  },
+  FAM: {
+    key: "families",
+    label: "family",
+    icon: "bi-people",
+    newRecord: newGedcomFamily,
+    nextXref: calculateNextFamilyXref,
+  },
+  SOUR: {
+    key: "sources",
+    label: "source",
+    icon: "bi-journal-bookmark",
+    newRecord: newGedcomSource,
+    nextXref: calculateNextSourceXref,
+  },
+  REPO: {
+    key: "repositories",
+    label: "repository",
+    icon: "bi-building",
+    newRecord: newGedcomRepository,
+    nextXref: calculateNextRepositoryXref,
+  },
+  OBJE: {
+    key: "multimedias",
+    label: "multimedia",
+    icon: "bi-image",
+    newRecord: newGedcomMultimedia,
+    nextXref: calculateNextMultimediaXref,
+  },
+  SUBM: {
+    key: "submitters",
+    label: "submitter",
+    icon: "bi-person-gear",
+    newRecord: newGedcomSubmitter,
+    nextXref: calculateNextSubmitterXref,
+  },
+} as const satisfies Record<
+  TabInformation["type"],
+  {
+    key: keyof GedcomDatabase;
+    label: string;
+    icon: string;
+    newRecord: (fields: { xref: string }) => unknown;
+    nextXref: (database: GedcomDatabase) => string;
+  }
+>;
 
 type GedcomRecordOfAnyType =
-  GedcomDatabase[(typeof recordsKeys)[keyof typeof recordsKeys]][string];
+  GedcomDatabase[(typeof recordTypes)[keyof typeof recordTypes]["key"]][string];
 
 function findRecord(
   database: GedcomDatabase,
   { type, xref }: TabInformation,
 ): GedcomRecordOfAnyType | undefined {
-  return database[recordsKeys[type]][xref];
+  return database[recordTypes[type].key][xref];
 }
 
 function sameTab(
@@ -545,26 +559,8 @@ function withNewRecords(
 ): GedcomDatabase {
   return produce(database, (draft) => {
     for (const { type, xref } of tabs) {
-      switch (type) {
-        case "INDI":
-          draft.individuals[xref] ??= newGedcomIndividual({ xref });
-          break;
-        case "SOUR":
-          draft.sources[xref] ??= newGedcomSource({ xref });
-          break;
-        case "FAM":
-          draft.families[xref] ??= newGedcomFamily({ xref });
-          break;
-        case "REPO":
-          draft.repositories[xref] ??= newGedcomRepository({ xref });
-          break;
-        case "OBJE":
-          draft.multimedias[xref] ??= newGedcomMultimedia({ xref });
-          break;
-        case "SUBM":
-          draft.submitters[xref] ??= newGedcomSubmitter({ xref });
-          break;
-      }
+      const { key, newRecord } = recordTypes[type];
+      draft[key][xref] ??= newRecord({ xref });
     }
   });
 }
