@@ -101,7 +101,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
       const resolved = tab.xref
         ? tab
         : { type: tab.type, xref: recordTypes[tab.type].nextXref(database) };
-      database = withNewRecords(database, [resolved]);
+      database = withNewRecord(database, resolved);
       return resolved;
     });
     return { tabs, database };
@@ -169,7 +169,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
       xref: recordTypes[type].nextXref(this.workingDatabase()),
     };
     this.updateWorkingDatabase((database) =>
-      withNewRecords(database, [tabInformation]),
+      withNewRecord(database, tabInformation),
     );
     this.openTab(tabInformation);
     return tabInformation.xref;
@@ -415,15 +415,13 @@ function linkFamilyMembers(
   }
 }
 
-// Adds an empty record for each tab whose xref isn't in the database yet.
-function withNewRecords(
+// Adds an empty record for the tab, if its xref isn't in the database yet.
+function withNewRecord(
   database: GedcomDatabase,
-  tabs: readonly TabInformation[],
+  { type, xref }: TabInformation,
 ): GedcomDatabase {
   return produce(database, (draft) => {
-    for (const { type, xref } of tabs) {
-      const { key, newRecord } = recordTypes[type];
-      draft[key][xref] ??= newRecord({ xref });
-    }
+    const { key, newRecord } = recordTypes[type];
+    draft[key][xref] ??= newRecord({ xref });
   });
 }
