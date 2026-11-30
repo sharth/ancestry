@@ -136,18 +136,12 @@
           }
           @case ("REPO") {
             @if (form.repositories[tabInformation.xref]; as repository) {
-              <app-input-repository
-                [workingDatabase]="workingDatabase()"
-                [formField]="repository"
-              />
+              <app-input-repository [formField]="repository" />
             }
           }
           @case ("OBJE") {
             @if (form.multimedias[tabInformation.xref]; as multimedia) {
-              <app-input-multimedia
-                [workingDatabase]="workingDatabase()"
-                [formField]="multimedia"
-              />
+              <app-input-multimedia [formField]="multimedia" />
             }
           }
         }

@@ -2,7 +2,6 @@ import {
   Component,
   computed,
   inject,
-  input,
   model,
   resource,
   signal,
@@ -10,7 +9,6 @@ import {
 import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import { AncestryService } from "../../database/ancestry.service";
-import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import {
   newGedcomMultimedia,
   type GedcomMultimedia,
@@ -38,7 +36,6 @@ export class InputMultimediaComponent implements FormValueControl<GedcomMultimed
   readonly id = inject(IdGenerator).getId("input-multimedia");
   readonly ancestryService = inject(AncestryService);
   readonly gedcomEditor = inject(GEDCOM_EDITOR, { optional: true });
-  readonly workingDatabase = input.required<GedcomDatabase>();
   readonly value = model<GedcomMultimedia>(newGedcomMultimedia({ xref: "" }));
   readonly form = form(this.value);
 

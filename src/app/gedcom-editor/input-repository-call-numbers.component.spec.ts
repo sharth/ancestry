@@ -1,9 +1,7 @@
-import { inputBinding, signal } from "@angular/core";
 import type { ComponentFixture } from "@angular/core/testing";
 import { render } from "@testing-library/angular/zoneless";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { newGedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { InputRepositoryCallNumbersComponent } from "./input-repository-call-numbers.component";
 
 describe("InputRepositoryCallNumbersComponent", () => {
@@ -12,7 +10,6 @@ describe("InputRepositoryCallNumbersComponent", () => {
 
   beforeEach(async () => {
     const renderResult = await render(InputRepositoryCallNumbersComponent, {
-      bindings: [inputBinding("workingDatabase", signal(newGedcomDatabase()))],
       waitForStableOnRender: true,
     });
 

@@ -1,9 +1,7 @@
-import { inputBinding, signal } from "@angular/core";
 import type { ComponentFixture } from "@angular/core/testing";
 import { render, screen } from "@testing-library/angular/zoneless";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { newGedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { newGedcomMultimedia } from "../../gedcom/gedcomMultimedia";
 import {
   GEDCOM_EDITOR,
@@ -19,7 +17,6 @@ describe("InputMultimediaComponent", () => {
     // Browse... needs an editor to copy the picked file in on submit.
     const gedcomEditor: Partial<GedcomEditorInterface> = {};
     const renderResult = await render(InputMultimediaComponent, {
-      bindings: [inputBinding("workingDatabase", signal(newGedcomDatabase()))],
       providers: [{ provide: GEDCOM_EDITOR, useValue: gedcomEditor }],
       waitForStableOnRender: true,
     });

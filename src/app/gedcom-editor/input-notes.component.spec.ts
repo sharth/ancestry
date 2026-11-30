@@ -4,7 +4,6 @@ import { render, screen } from "@testing-library/angular/zoneless";
 import { userEvent } from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { newGedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { InputNotesComponent } from "./input-notes.component";
 
 describe("InputNotesComponent", () => {
@@ -15,10 +14,7 @@ describe("InputNotesComponent", () => {
   beforeEach(async () => {
     collapseWhenEmpty.set(true);
     const renderResult = await render(InputNotesComponent, {
-      bindings: [
-        inputBinding("workingDatabase", signal(newGedcomDatabase())),
-        inputBinding("collapseWhenEmpty", collapseWhenEmpty),
-      ],
+      bindings: [inputBinding("collapseWhenEmpty", collapseWhenEmpty)],
     });
 
     fixture = renderResult.fixture;
