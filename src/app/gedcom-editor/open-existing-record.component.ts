@@ -1,9 +1,9 @@
 import { Component, computed, input, output, signal } from "@angular/core";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
+import { recordLabel } from "../../util/record-label";
 import { bestMatchRank, type MatchRank } from "../search/search.util";
 import type { TabInformation } from "./gedcom-editor-interface";
-import { recordLabel } from "./record-label";
 
 interface ExistingRecord {
   tab: TabInformation;

@@ -60,6 +60,6 @@ describe("RepositorySourcesComponent", () => {
   it("orders sources by their displayed label", () => {
     expect(
       screen.getAllByRole("link").map((link) => link.textContent.trim()),
-    ).toEqual(["@S2@", "baptisms", "Census", "Parish register"]);
+    ).toEqual(["baptisms", "Census", "Parish register", "Source @S2@"]);
   });
 });

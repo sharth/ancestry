@@ -32,6 +32,7 @@ import {
   calculateNextSourceXref,
   calculateNextSubmitterXref,
 } from "../../util/next-xref";
+import { recordLabel } from "../../util/record-label";
 import { GedcomDiffComponent } from "../gedcom-diff/gedcom-diff.component";
 import {
   EditorMultimediaFilesComponent,
@@ -49,7 +50,6 @@ import { InputMultimediaComponent } from "./input-multimedia.component";
 import { InputRepositoryComponent } from "./input-repository.component";
 import { InputSourceComponent } from "./input-source.component";
 import { OpenExistingRecordComponent } from "./open-existing-record.component";
-import { recordLabel } from "./record-label";
 
 @Component({
   selector: "app-gedcom-editor",

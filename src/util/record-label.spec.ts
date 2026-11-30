@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { newGedcomDatabase } from "../../gedcom/gedcomDatabase";
-import { newGedcomFamily } from "../../gedcom/gedcomFamily";
-import { newGedcomIndividual } from "../../gedcom/gedcomIndividual";
-import { newGedcomName } from "../../gedcom/gedcomName";
-import { newGedcomSource } from "../../gedcom/gedcomSource";
+import { newGedcomDatabase } from "../gedcom/gedcomDatabase";
+import { newGedcomFamily } from "../gedcom/gedcomFamily";
+import { newGedcomIndividual } from "../gedcom/gedcomIndividual";
+import { newGedcomName } from "../gedcom/gedcomName";
+import { newGedcomSource } from "../gedcom/gedcomSource";
 import { recordLabel, recordName, recordOptions } from "./record-label";
 
 const database = newGedcomDatabase({

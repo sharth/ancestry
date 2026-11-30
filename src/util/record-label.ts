@@ -1,6 +1,7 @@
-import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
-import { fullname } from "../../gedcom/gedcomIndividual";
-import type { TabInformation } from "./gedcom-editor-interface";
+import type { TabInformation } from "../app/gedcom-editor/gedcom-editor-interface";
+import type { GedcomDatabase } from "../gedcom/gedcomDatabase";
+import { fullname } from "../gedcom/gedcomIndividual";
+import { sortBy } from "./sort-by";
 
 /**
  * The record's own name: an individual's first name, a family's spouses,
@@ -82,4 +83,18 @@ export function recordOptions(
       label: name ? `${name} (${xref})` : recordLabel(database, { type, xref }),
     };
   });
+}
+
+/** Each record of the type with its label, sorted by that label. */
+export function labelledRecords(
+  database: GedcomDatabase,
+  type: TabInformation["type"],
+): { xref: string; label: string }[] {
+  return sortBy(
+    Object.keys(database[databaseKeys[type]]).map((xref) => ({
+      xref,
+      label: recordLabel(database, { type, xref }),
+    })),
+    (record) => record.label,
+  );
 }

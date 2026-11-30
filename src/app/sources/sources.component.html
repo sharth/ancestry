@@ -4,7 +4,7 @@
     @for (source of vm.sources; track source) {
       <li>
         <a routerLink="/source/{{ source.xref }}">
-          {{ source.abbr || source.xref }}
+          {{ source.label }}
         </a>
       </li>
     }

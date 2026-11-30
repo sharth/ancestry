@@ -63,9 +63,9 @@ describe("RepositoriesComponent", () => {
       .getAllByRole("link")
       .map((link) => link.textContent.trim());
     expect(links).toEqual([
-      "@R2@",
       "ancestry.com",
       "Bodleian Library",
+      "Repository @R2@",
       "Zebra Archives",
     ]);
   });
