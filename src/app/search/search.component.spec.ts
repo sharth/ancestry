@@ -35,6 +35,7 @@ describe("SearchComponent", () => {
     },
     sources: {
       S1: newGedcomSource({ xref: "S1", title: "Boston Vital Records" }),
+      S2: newGedcomSource({ xref: "S2", abbr: "Census 1900" }),
     },
     repositories: {
       R1: newGedcomRepository({ xref: "R1", name: "Boston Archive" }),
@@ -79,6 +80,14 @@ describe("SearchComponent", () => {
 
     expect(component.vm().places.map((r) => r.label)).toEqual([
       "Springfield, IL",
+    ]);
+  });
+
+  it("finds sources by abbreviation, and shows it as their label", async () => {
+    await renderSearch("census");
+
+    expect(component.vm().sources).toEqual([
+      expect.objectContaining({ xref: "S2", label: "Census 1900" }),
     ]);
   });
 
