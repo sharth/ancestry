@@ -3,12 +3,12 @@ import { RouterLink } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import type { GedcomMultimedia } from "../../gedcom/gedcomMultimedia";
-import { GedcomEditorDialogComponent } from "../gedcom-editor-dialog/gedcom-editor-dialog.component";
+import { EditorButtonComponent } from "../editor-button/editor-button.component";
 import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 
 @Component({
   selector: "app-multimedias",
-  imports: [RouterLink, GedcomEditorDialogComponent],
+  imports: [RouterLink, EditorButtonComponent],
   templateUrl: "./multimedias.component.html",
   styleUrl: "./multimedias.component.css",
 })
@@ -16,10 +16,10 @@ export class MultimediasComponent implements ComponentWithUnsavedChanges {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
 
-  readonly editDialog = viewChild<GedcomEditorDialogComponent>("editDialog");
+  readonly editorButton = viewChild(EditorButtonComponent);
 
   hasUnsavedChanges(): boolean {
-    return this.editDialog()?.hasUnsavedChanges() ?? false;
+    return this.editorButton()?.hasUnsavedChanges() ?? false;
   }
 
   readonly vm = computed(() => {

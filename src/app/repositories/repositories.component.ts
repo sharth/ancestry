@@ -3,12 +3,12 @@ import { RouterLink } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import type { GedcomRepository } from "../../gedcom/gedcomRepository";
-import { GedcomEditorDialogComponent } from "../gedcom-editor-dialog/gedcom-editor-dialog.component";
+import { EditorButtonComponent } from "../editor-button/editor-button.component";
 import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 
 @Component({
   selector: "app-repositories",
-  imports: [RouterLink, GedcomEditorDialogComponent],
+  imports: [RouterLink, EditorButtonComponent],
   templateUrl: "./repositories.component.html",
   styleUrl: "./repositories.component.css",
 })
@@ -16,10 +16,10 @@ export class RepositoriesComponent implements ComponentWithUnsavedChanges {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
 
-  readonly editDialog = viewChild<GedcomEditorDialogComponent>("editDialog");
+  readonly editorButton = viewChild(EditorButtonComponent);
 
   hasUnsavedChanges(): boolean {
-    return this.editDialog()?.hasUnsavedChanges() ?? false;
+    return this.editorButton()?.hasUnsavedChanges() ?? false;
   }
 
   readonly vm = computed(() => {

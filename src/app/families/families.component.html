@@ -37,17 +37,9 @@
     </tbody>
   </table>
 
-  <div class="position-fixed bottom-0 end-0 rounded-circle m-5">
-    <button
-      type="button"
-      class="btn btn-primary btn-lg bi-plus"
-      aria-label="Add family"
-      (click)="editDialog.showModal()"
-    ></button>
-  </div>
-
-  <app-gedcom-editor-dialog
-    #editDialog
+  <app-editor-button
+    icon="plus"
+    label="Add family"
     [tabs]="[{ type: 'FAM', xref: '' }]"
     [ancestryDatabase]="ancestryDatabase()"
   />
