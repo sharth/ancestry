@@ -1,0 +1,34 @@
+<table class="table table-striped">
+  <thead>
+    <tr>
+      @for (column of columns(); track $index) {
+        <th scope="col" [attr.aria-sort]="ariaSort($index)">
+          <button
+            type="button"
+            class="btn btn-link p-0 fw-bold text-reset text-decoration-none text-nowrap"
+            (click)="sortBy($index)"
+          >
+            {{ column.header }}
+            @switch (ariaSort($index)) {
+              @case ("ascending") {
+                <i class="bi bi-caret-up-fill" aria-hidden="true"></i>
+              }
+              @case ("descending") {
+                <i class="bi bi-caret-down-fill" aria-hidden="true"></i>
+              }
+            }
+          </button>
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of sortedRows(); track trackBy()(row)) {
+      <tr>
+        <ng-container
+          *ngTemplateOutlet="cells(); context: { $implicit: row }"
+        />
+      </tr>
+    }
+  </tbody>
+</table>
