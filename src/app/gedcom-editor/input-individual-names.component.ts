@@ -1,19 +1,10 @@
-import {
-  Component,
-  Injector,
-  ViewChildren,
-  afterNextRender,
-  inject,
-  input,
-  model,
-  type ElementRef,
-  type QueryList,
-} from "@angular/core";
+import { Component, Injector, inject, input, model } from "@angular/core";
 import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { newGedcomName, type GedcomName } from "../../gedcom/gedcomName";
 import { IdGenerator } from "../../util/id-generator";
+import { focusLastEntry } from "./focus-last-entry";
 import { InputSourceCitationsComponent } from "./input-source-citations.component";
 
 @Component({
@@ -33,20 +24,9 @@ export class InputIndividualNamesComponent implements FormValueControl<
   readonly value = model<GedcomName[]>([]);
   readonly form = form(this.value);
 
-  @ViewChildren("focusTarget") private focusTargets!: QueryList<
-    ElementRef<HTMLElement>
-  >;
-
   appendName() {
     this.value.update((names) => [...names, newGedcomName()]);
-    afterNextRender(
-      {
-        read: () => {
-          this.focusTargets.last.nativeElement.focus();
-        },
-      },
-      { injector: this._injector },
-    );
+    focusLastEntry(this.form, this._injector);
   }
 
   removeName(index: number) {

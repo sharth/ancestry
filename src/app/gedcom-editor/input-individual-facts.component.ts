@@ -1,16 +1,10 @@
-import {
-  Component,
-  Injector,
-  afterNextRender,
-  inject,
-  input,
-  model,
-} from "@angular/core";
+import { Component, Injector, inject, input, model } from "@angular/core";
 import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { newGedcomFact, type GedcomFact } from "../../gedcom/gedcomFact";
 import { gedcomIndividualFacts } from "../../gedcom/gedcomFactMetadata";
+import { focusLastEntry } from "./focus-last-entry";
 import { InputFactComponent } from "./input-fact.component";
 
 @Component({
@@ -31,16 +25,7 @@ export class InputIndividualFactsComponent implements FormValueControl<
 
   appendEvent() {
     this.value.update((events) => [...events, newGedcomFact()]);
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const newControl = this.form[this.form.length - 1]!;
-    afterNextRender(
-      {
-        read: () => {
-          newControl().focusBoundControl();
-        },
-      },
-      { injector: this._injector },
-    );
+    focusLastEntry(this.form, this._injector);
   }
 
   removeEvent(index: number) {
