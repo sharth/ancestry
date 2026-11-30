@@ -1,7 +1,6 @@
 import { Component, input, model, inject } from "@angular/core";
 import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
-import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { newGedcomNote, type GedcomNote } from "../../gedcom/gedcomNote";
 import { IdGenerator } from "../../util/id-generator";
 
@@ -14,7 +13,6 @@ import { IdGenerator } from "../../util/id-generator";
 })
 export class InputNotesComponent implements FormValueControl<GedcomNote[]> {
   readonly id = inject(IdGenerator).getId("input-notes");
-  readonly workingDatabase = input.required<GedcomDatabase>();
   /** Show only an add button, not a whole section, while the list is empty. */
   readonly collapseWhenEmpty = input(true);
   readonly value = model<GedcomNote[]>([]);
