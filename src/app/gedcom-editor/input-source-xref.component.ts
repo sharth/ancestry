@@ -10,7 +10,6 @@ import {
 import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
-import { displayGedcomName } from "../../gedcom/gedcomName";
 import { IdGenerator } from "../../util/id-generator";
 import { GEDCOM_EDITOR } from "./gedcom-editor-interface";
 
@@ -31,8 +30,6 @@ export class InputSourceXrefComponent implements FormValueControl<string> {
   readonly sources = computed(() =>
     Object.values(this.workingDatabase().sources),
   );
-
-  public readonly displayGedcomName = displayGedcomName;
 
   createNewSource() {
     if (this.gedcomEditor) {

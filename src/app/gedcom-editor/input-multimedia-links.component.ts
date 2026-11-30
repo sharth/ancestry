@@ -11,7 +11,6 @@ import {
   type QueryList,
 } from "@angular/core";
 import { FormField, form, type FormValueControl } from "@angular/forms/signals";
-import { RouterModule } from "@angular/router";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import {
@@ -29,7 +28,7 @@ import { InputMultimediaCropComponent } from "./input-multimedia-crop.component"
   templateUrl: "./input-multimedia-links.component.html",
   styleUrl: "./input.component.css",
   host: { "[class.empty-list]": "collapseWhenEmpty() && form.length === 0" },
-  imports: [RouterModule, FormField, InputMultimediaCropComponent],
+  imports: [FormField, InputMultimediaCropComponent],
 })
 export class InputMultimediaLinksComponent implements FormValueControl<
   GedcomMultimediaLink[]
