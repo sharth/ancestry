@@ -1,13 +1,9 @@
-<details open>
-  <summary>
-    Events ({{ form.length }})<button
-      type="button"
-      class="btn btn-sm btn-outline-primary ms-auto py-0"
-      (click)="$event.preventDefault(); appendEvent()"
-    >
-      <i class="bi bi-plus"></i> Add event
-    </button>
-  </summary>
+<app-input-list-section
+  heading="Events"
+  addLabel="Add event"
+  [count]="form.length"
+  (add)="appendEvent()"
+>
   @for (event of form; track event) {
     <details open>
       <summary>
@@ -26,4 +22,4 @@
       ></app-input-fact>
     </details>
   }
-</details>
+</app-input-list-section>

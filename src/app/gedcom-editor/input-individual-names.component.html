@@ -1,13 +1,9 @@
-<details open>
-  <summary>
-    Names ({{ form.length }})<button
-      type="button"
-      class="btn btn-sm btn-outline-primary ms-auto py-0"
-      (click)="$event.preventDefault(); appendName()"
-    >
-      <i class="bi bi-plus"></i> Add name
-    </button>
-  </summary>
+<app-input-list-section
+  heading="Names"
+  addLabel="Add name"
+  [count]="form.length"
+  (add)="appendName()"
+>
   @for (name of form; track name) {
     <details open>
       <summary>
@@ -79,4 +75,4 @@
       ></app-input-source-citations>
     </details>
   }
-</details>
+</app-input-list-section>

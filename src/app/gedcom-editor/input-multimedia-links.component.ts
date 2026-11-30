@@ -18,6 +18,7 @@ import {
 import { IdGenerator } from "../../util/id-generator";
 import { focusLastEntry } from "./focus-last-entry";
 import { GEDCOM_EDITOR } from "./gedcom-editor-interface";
+import { InputListSectionComponent } from "./input-list-section.component";
 import { InputMultimediaCropComponent } from "./input-multimedia-crop.component";
 import { recordOptions } from "./record-label";
 
@@ -26,7 +27,7 @@ import { recordOptions } from "./record-label";
   templateUrl: "./input-multimedia-links.component.html",
   styleUrl: "./input.component.css",
   host: { "[class.empty-list]": "collapseWhenEmpty() && form.length === 0" },
-  imports: [FormField, InputMultimediaCropComponent],
+  imports: [InputListSectionComponent, FormField, InputMultimediaCropComponent],
 })
 export class InputMultimediaLinksComponent implements FormValueControl<
   GedcomMultimediaLink[]

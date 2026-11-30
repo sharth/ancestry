@@ -3,10 +3,11 @@ import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import { newGedcomNote, type GedcomNote } from "../../gedcom/gedcomNote";
 import { IdGenerator } from "../../util/id-generator";
+import { InputListSectionComponent } from "./input-list-section.component";
 
 @Component({
   selector: "app-input-notes",
-  imports: [FormField],
+  imports: [InputListSectionComponent, FormField],
   templateUrl: "./input-notes.component.html",
   styleUrl: "./input.component.css",
   host: { "[class.empty-list]": "collapseWhenEmpty() && form.length === 0" },

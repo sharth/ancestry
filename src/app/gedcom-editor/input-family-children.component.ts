@@ -3,10 +3,11 @@ import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { InputIndividualXrefComponent } from "./input-individual-xref.component";
+import { InputListSectionComponent } from "./input-list-section.component";
 
 @Component({
   selector: "app-input-family-children",
-  imports: [FormField, InputIndividualXrefComponent],
+  imports: [InputListSectionComponent, FormField, InputIndividualXrefComponent],
   templateUrl: "./input-family-children.component.html",
   styleUrl: "./input.component.css",
 })

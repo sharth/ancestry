@@ -1,43 +1,30 @@
-@if (collapseWhenEmpty() && form.length === 0) {
-  <button
-    type="button"
-    class="btn btn-sm btn-outline-primary"
-    (click)="appendNote()"
-  >
-    <i class="bi bi-plus"></i> Add note
-  </button>
-} @else {
-  <details open>
-    <summary>
-      Notes ({{ form.length }})<button
-        type="button"
-        class="btn btn-sm btn-outline-primary ms-auto py-0"
-        (click)="$event.preventDefault(); appendNote()"
-      >
-        <i class="bi bi-plus"></i> Add note
-      </button>
-    </summary>
-    @for (note of form; track note) {
-      <details open>
-        <summary>
-          <button
-            class="btn btn-sm btn-outline-danger bi-trash"
-            type="button"
-            aria-label="Remove note"
-            (click)="removeNote($index)"
-          ></button>
-          {{ note.text().value() }}
-        </summary>
-        <div class="form-floating">
-          <input
-            class="form-control"
-            type="text"
-            [id]="id + '-text-' + $index"
-            [formField]="note.text"
-          />
-          <label [for]="id + '-text-' + $index">Note</label>
-        </div>
-      </details>
-    }
-  </details>
-}
+<app-input-list-section
+  heading="Notes"
+  addLabel="Add note"
+  [count]="form.length"
+  [collapseWhenEmpty]="collapseWhenEmpty()"
+  (add)="appendNote()"
+>
+  @for (note of form; track note) {
+    <details open>
+      <summary>
+        <button
+          class="btn btn-sm btn-outline-danger bi-trash"
+          type="button"
+          aria-label="Remove note"
+          (click)="removeNote($index)"
+        ></button>
+        {{ note.text().value() }}
+      </summary>
+      <div class="form-floating">
+        <input
+          class="form-control"
+          type="text"
+          [id]="id + '-text-' + $index"
+          [formField]="note.text"
+        />
+        <label [for]="id + '-text-' + $index">Note</label>
+      </div>
+    </details>
+  }
+</app-input-list-section>

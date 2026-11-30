@@ -74,7 +74,8 @@ details[open]::details-content {
   border-bottom-right-radius: 0.3rem;
 }
 
-details details {
+/* An entry in a list section. */
+app-input-list-section details {
   margin: 0.2rem 0;
 }
 
