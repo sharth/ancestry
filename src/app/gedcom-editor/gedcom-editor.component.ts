@@ -88,26 +88,27 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     "OBJE",
   ] as const;
 
-  // `tabs()` with each empty xref resolved to the next available xref for
-  // a new record of that type.
-  private readonly initialTabs = computed(() => {
-    // Each new record is added before the next xref is calculated, so two
-    // new records of the same type don't get the same xref.
+  // What the editor starts with:
+  // - tabs: `tabs()`, with each empty xref resolved to the next available
+  //   xref for a new record of that type.
+  // - database: ancestryDatabase(), with a new record for each of those tabs
+  //   that isn't in it yet.
+  // Each tab's record is added before the next xref is calculated, so two
+  // new records of the same type don't get the same xref.
+  private readonly initialState = computed(() => {
     let database = this.ancestryDatabase();
-    return this.tabs().map((tab): TabInformation => {
-      if (tab.xref) return tab;
-      const newTab = {
-        type: tab.type,
-        xref: recordTypes[tab.type].nextXref(database),
-      };
-      database = withNewRecords(database, [newTab]);
-      return newTab;
-    });
+    const tabs: TabInformation[] = [];
+    for (const { type, xref } of this.tabs()) {
+      const tab = { type, xref: xref || recordTypes[type].nextXref(database) };
+      tabs.push(tab);
+      database = withNewRecord(database, tab);
+    }
+    return { tabs, database };
   });
 
-  // The records open as tabs in the editor: initialTabs(), plus any opened
-  // later with openTab().
-  readonly openTabs = linkedSignal(() => this.initialTabs());
+  // The records open as tabs in the editor: the initial tabs, plus any
+  // opened later with openTab().
+  readonly openTabs = linkedSignal(() => this.initialState().tabs);
 
   readonly activeTab = linkedSignal<TabInformation | undefined>(
     () => this.openTabs()[0],
@@ -115,8 +116,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
 
   // Everything the editor edits, reset whenever the file is reloaded:
   // - working: the GedcomDatabase that the form edits, and that submitting
-  //   saves. It starts from ancestryDatabase(), with a new record for each
-  //   of initialTabs() that isn't in it yet. openNewRecord() adds the
+  //   saves. It starts as the initial database. openNewRecord() adds the
   //   record it creates.
   // - deleted: the records deleted in this session. Deleting moves a record
   //   out of working into here, and undoDelete() moves it back with its
@@ -124,7 +124,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // Keeping both in one signal lets delete and undo move a record in one
   // update, while working never holds a deleted record.
   readonly editorState = linkedSignal<EditorState>(() => ({
-    working: withNewRecords(this.ancestryDatabase(), this.initialTabs()),
+    working: this.initialState().database,
     deleted: newGedcomDatabase(),
   }));
   readonly workingDatabase = computed(() => this.editorState().working);
@@ -168,7 +168,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
       xref: recordTypes[type].nextXref(this.workingDatabase()),
     };
     this.updateWorkingDatabase((database) =>
-      withNewRecords(database, [tabInformation]),
+      withNewRecord(database, tabInformation),
     );
     this.openTab(tabInformation);
     return tabInformation.xref;
@@ -414,15 +414,13 @@ function linkFamilyMembers(
   }
 }
 
-// Adds an empty record for each tab whose xref isn't in the database yet.
-function withNewRecords(
+// Adds an empty record for the tab, if its xref isn't in the database yet.
+function withNewRecord(
   database: GedcomDatabase,
-  tabs: readonly TabInformation[],
+  { type, xref }: TabInformation,
 ): GedcomDatabase {
   return produce(database, (draft) => {
-    for (const { type, xref } of tabs) {
-      const { key, newRecord } = recordTypes[type];
-      draft[key][xref] ??= newRecord({ xref });
-    }
+    const { key, newRecord } = recordTypes[type];
+    draft[key][xref] ??= newRecord({ xref });
   });
 }
