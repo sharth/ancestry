@@ -19,7 +19,6 @@ import {
 import { type GedcomFamily, newGedcomFamily } from "../../gedcom/gedcomFamily";
 import { newGedcomIndividual } from "../../gedcom/gedcomIndividual";
 import { newGedcomMultimedia } from "../../gedcom/gedcomMultimedia";
-import { displayGedcomName } from "../../gedcom/gedcomName";
 import { newGedcomRepository } from "../../gedcom/gedcomRepository";
 import { newGedcomSource } from "../../gedcom/gedcomSource";
 import { newGedcomSubmitter } from "../../gedcom/gedcomSubmitter";
@@ -50,6 +49,7 @@ import { InputMultimediaComponent } from "./input-multimedia.component";
 import { InputRepositoryComponent } from "./input-repository.component";
 import { InputSourceComponent } from "./input-source.component";
 import { OpenExistingRecordComponent } from "./open-existing-record.component";
+import { recordLabel } from "./record-label";
 
 @Component({
   selector: "app-gedcom-editor",
@@ -221,29 +221,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     const database = this.isDeleted(tabInformation)
       ? this.deletedDatabase()
       : this.workingDatabase();
-    const xref = tabInformation.xref;
-    switch (tabInformation.type) {
-      case "INDI": {
-        const name = database.individuals[xref]?.names[0];
-        return name ? displayGedcomName(name) : `Individual ${xref}`;
-      }
-      case "FAM":
-        return `Family ${xref}`;
-      case "SOUR": {
-        const source = database.sources[xref];
-        return source?.abbr || source?.title || `Source ${xref}`;
-      }
-      case "REPO":
-        return database.repositories[xref]?.name || `Repository ${xref}`;
-      case "OBJE": {
-        const multimedia = database.multimedias[xref];
-        return (
-          multimedia?.title || multimedia?.filePath || `Multimedia ${xref}`
-        );
-      }
-      case "SUBM":
-        return database.submitters[xref]?.name || `Submitter ${xref}`;
-    }
+    return recordLabel(database, tabInformation);
   }
 
   // Copies each pending file to its record's file path. Checks them all

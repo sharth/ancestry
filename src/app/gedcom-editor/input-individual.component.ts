@@ -6,7 +6,6 @@ import {
   newGedcomIndividual,
   type GedcomIndividual,
 } from "../../gedcom/gedcomIndividual";
-import { displayGedcomName } from "../../gedcom/gedcomName";
 import { GEDCOM_EDITOR } from "./gedcom-editor-interface";
 import { InputExternalIdentifiersComponent } from "./input-external-identifiers.component";
 import { InputIndividualFactsComponent } from "./input-individual-facts.component";
@@ -14,6 +13,7 @@ import { InputIndividualNamesComponent } from "./input-individual-names.componen
 import { InputIndividualSexComponent } from "./input-individual-sex.component";
 import { InputNotesComponent } from "./input-notes.component";
 import { InputUnknownRecordsComponent } from "./input-unknown-records.component";
+import { recordName } from "./record-label";
 
 @Component({
   selector: "app-input-individual",
@@ -55,7 +55,6 @@ export class InputIndividualComponent implements FormValueControl<GedcomIndividu
   }
 
   private individualLabel(xref: string): string {
-    const name = this.workingDatabase().individuals[xref]?.names.at(0);
-    return (name ? displayGedcomName(name) : "") || xref;
+    return recordName(this.workingDatabase(), { type: "INDI", xref }) || xref;
   }
 }

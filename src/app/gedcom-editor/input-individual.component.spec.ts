@@ -73,7 +73,7 @@ describe("InputIndividualComponent family buttons", () => {
 
   it("opens the spouse family, labelled with the other spouse", () => {
     const button = screen.getByRole("button", { name: /Spouse in/ });
-    expect(button.textContent).toContain("Mary /Jones/");
+    expect(button.textContent).toContain("Mary Jones");
     button.click();
     expect(openTab).toHaveBeenCalledWith({ type: "FAM", xref: "@F2@" });
   });

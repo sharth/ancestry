@@ -2,18 +2,8 @@
   <div class="form-floating flex-grow-1">
     <select [id]="id" class="form-select" [formField]="form">
       <option selected value="">Individuals...</option>
-      @for (
-        individual of Object.values(workingDatabase().individuals);
-        track individual.xref
-      ) {
-        <option value="{{ individual.xref }}">
-          @let name = individual.names.at(0);
-          @if (name === undefined) {
-            Unnamed Person ({{ individual.xref }})
-          } @else {
-            {{ displayGedcomName(name) }} ({{ individual.xref }})
-          }
-        </option>
+      @for (option of options(); track option.xref) {
+        <option [value]="option.xref">{{ option.label }}</option>
       }
     </select>
     <label [for]="id">{{ label() }}</label>

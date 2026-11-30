@@ -2,14 +2,8 @@
   <div class="form-floating flex-grow-1">
     <select [id]="id + '-xref'" class="form-select" [formField]="form">
       <option selected value="">Sources...</option>
-      @for (source of sources(); track source.xref) {
-        <option value="{{ source.xref }}">
-          @if (source.abbr === "") {
-            Untitled Source ({{ source.xref }})
-          } @else {
-            {{ source.abbr }} ({{ source.xref }})
-          }
-        </option>
+      @for (option of options(); track option.xref) {
+        <option [value]="option.xref">{{ option.label }}</option>
       }
     </select>
     <label [for]="id + '-xref'">Source</label>

@@ -1,9 +1,9 @@
 import { Component, computed, input, output, signal } from "@angular/core";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
-import { fullname } from "../../gedcom/gedcomIndividual";
 import { bestMatchRank, type MatchRank } from "../search/search.util";
 import type { TabInformation } from "./gedcom-editor-interface";
+import { recordLabel } from "./record-label";
 
 interface ExistingRecord {
   tab: TabInformation;
@@ -28,40 +28,19 @@ export class OpenExistingRecordComponent {
 
   readonly records = computed<ExistingRecord[]>(() => {
     const database = this.workingDatabase();
-    const nameOf = (xref: string) => {
-      const individual = database.individuals[xref];
-      return individual ? fullname(individual) : "";
-    };
-    return [
-      ...Object.values(database.individuals).map((individual) => ({
-        tab: { type: "INDI" as const, xref: individual.xref },
-        icon: "bi-person",
-        label: fullname(individual) || "Unnamed individual",
-      })),
-      ...Object.values(database.families).map((family) => ({
-        tab: { type: "FAM" as const, xref: family.xref },
-        icon: "bi-people",
-        label:
-          [nameOf(family.husbandXref), nameOf(family.wifeXref)]
-            .filter(Boolean)
-            .join(" & ") || "Family",
-      })),
-      ...Object.values(database.sources).map((source) => ({
-        tab: { type: "SOUR" as const, xref: source.xref },
-        icon: "bi-journal-bookmark",
-        label: source.abbr || source.title || "Untitled source",
-      })),
-      ...Object.values(database.repositories).map((repository) => ({
-        tab: { type: "REPO" as const, xref: repository.xref },
-        icon: "bi-building",
-        label: repository.name || "Unnamed repository",
-      })),
-      ...Object.values(database.multimedias).map((multimedia) => ({
-        tab: { type: "OBJE" as const, xref: multimedia.xref },
-        icon: "bi-image",
-        label: multimedia.title || multimedia.filePath || "Untitled multimedia",
-      })),
-    ];
+    const types = [
+      { type: "INDI", key: "individuals", icon: "bi-person" },
+      { type: "FAM", key: "families", icon: "bi-people" },
+      { type: "SOUR", key: "sources", icon: "bi-journal-bookmark" },
+      { type: "REPO", key: "repositories", icon: "bi-building" },
+      { type: "OBJE", key: "multimedias", icon: "bi-image" },
+    ] as const;
+    return types.flatMap(({ type, key, icon }) =>
+      Object.keys(database[key]).map((xref) => {
+        const tab = { type, xref };
+        return { tab, icon, label: recordLabel(database, tab) };
+      }),
+    );
   });
 
   // The best matches for the query, by label or xref (with or without

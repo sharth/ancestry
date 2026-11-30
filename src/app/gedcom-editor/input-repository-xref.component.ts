@@ -3,6 +3,7 @@ import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { IdGenerator } from "../../util/id-generator";
+import { recordOptions } from "./record-label";
 
 @Component({
   selector: "app-input-repository-xref",
@@ -17,8 +18,8 @@ export class InputRepositoryXrefComponent implements FormValueControl<string> {
   readonly value = model<string>("");
   readonly form = form(this.value);
 
-  readonly repositories = computed(() =>
-    Object.values(this.workingDatabase().repositories),
+  readonly options = computed(() =>
+    recordOptions(this.workingDatabase(), "REPO"),
   );
 
   focus() {
