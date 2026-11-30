@@ -1,11 +1,4 @@
-import {
-  Component,
-  Injector,
-  afterNextRender,
-  inject,
-  input,
-  model,
-} from "@angular/core";
+import { Component, Injector, inject, input, model } from "@angular/core";
 import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
@@ -13,6 +6,7 @@ import {
   newGedcomRepositoryLink,
   type GedcomRepositoryLink,
 } from "../../gedcom/gedcomRepositoryLink";
+import { focusLastEntry } from "./focus-last-entry";
 import { InputRepositoryCallNumbersComponent } from "./input-repository-call-numbers.component";
 import { InputRepositoryXrefComponent } from "./input-repository-xref.component";
 
@@ -42,16 +36,7 @@ export class InputRepositoryLinksComponent implements FormValueControl<
       // user can still remove it, and an empty one isn't serialized.
       newGedcomRepositoryLink({ callNumbers: [""] }),
     ]);
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const newControl = this.form[this.form.length - 1]!;
-    afterNextRender(
-      {
-        read: () => {
-          newControl().focusBoundControl();
-        },
-      },
-      { injector: this._injector },
-    );
+    focusLastEntry(this.form, this._injector);
   }
 
   removeLink(index: number) {

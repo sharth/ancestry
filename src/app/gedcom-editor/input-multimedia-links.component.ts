@@ -1,14 +1,10 @@
 import {
   Component,
   Injector,
-  ViewChildren,
-  afterNextRender,
   computed,
   inject,
   input,
   model,
-  type ElementRef,
-  type QueryList,
 } from "@angular/core";
 import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
@@ -20,6 +16,7 @@ import {
   type GedcomMultimediaLink,
 } from "../../gedcom/gedcomMultimediaLink";
 import { IdGenerator } from "../../util/id-generator";
+import { focusLastEntry } from "./focus-last-entry";
 import { GEDCOM_EDITOR } from "./gedcom-editor-interface";
 import { InputMultimediaCropComponent } from "./input-multimedia-crop.component";
 
@@ -56,23 +53,12 @@ export class InputMultimediaLinksComponent implements FormValueControl<
     );
   }
 
-  @ViewChildren("focusTarget") private focusTargets!: QueryList<
-    ElementRef<HTMLElement>
-  >;
-
   appendMultimediaLink() {
     this.value.update((multimediaLinks) => [
       ...multimediaLinks,
       newGedcomMultimediaLink(),
     ]);
-    afterNextRender(
-      {
-        read: () => {
-          this.focusTargets.last.nativeElement.focus();
-        },
-      },
-      { injector: this._injector },
-    );
+    focusLastEntry(this.form, this._injector);
   }
 
   removeMultimediaLink(index: number) {

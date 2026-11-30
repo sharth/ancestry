@@ -1,11 +1,4 @@
-import {
-  Component,
-  ViewChild,
-  inject,
-  input,
-  model,
-  type ElementRef,
-} from "@angular/core";
+import { Component, inject, input, model } from "@angular/core";
 import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
@@ -38,8 +31,7 @@ export class InputIndividualXrefComponent implements FormValueControl<string> {
     }
   }
 
-  @ViewChild("focusTarget") private focusTarget!: ElementRef<HTMLElement>;
   public focus() {
-    this.focusTarget.nativeElement.focus();
+    this.form().focusBoundControl();
   }
 }
