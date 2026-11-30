@@ -10,9 +10,7 @@
       @for (source of vm.sources; track source) {
         <tr>
           <td>
-            <a routerLink="/source/{{ source.xref }}">{{
-              source.abbr || source.xref
-            }}</a>
+            <a routerLink="/source/{{ source.xref }}">{{ source.label }}</a>
           </td>
           <td>
             @for (callNumber of source.callNumbers; track callNumber) {

@@ -2,7 +2,7 @@ import { Component, computed, input, viewChild } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
-import type { GedcomMultimedia } from "../../gedcom/gedcomMultimedia";
+import { labelledRecords } from "../../util/record-label";
 import { GedcomEditorButtonComponent } from "../gedcom-editor-button/gedcom-editor-button.component";
 import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 
@@ -22,14 +22,7 @@ export class MultimediasComponent implements ComponentWithUnsavedChanges {
     return this.gedcomEditorButton()?.hasUnsavedChanges() ?? false;
   }
 
-  readonly vm = computed(() => {
-    const ancestryDatabase = this.ancestryDatabase();
-    const multimedias = Object.values(ancestryDatabase.multimedias);
-    // Sort by the same label the template shows for each multimedia.
-    const label = (multimedia: GedcomMultimedia) =>
-      multimedia.title || multimedia.filePath || multimedia.xref;
-    multimedias.sort((lhs, rhs) => label(lhs).localeCompare(label(rhs)));
-
-    return { multimedias };
-  });
+  readonly vm = computed(() => ({
+    multimedias: labelledRecords(this.ancestryDatabase(), "OBJE"),
+  }));
 }

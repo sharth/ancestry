@@ -11,9 +11,7 @@
       @for (source of sources(); track source.xref) {
         <tr>
           <td>
-            <a [routerLink]="['/source', source.xref]">{{
-              source.abbr || source.title || source.xref
-            }}</a>
+            <a [routerLink]="['/source', source.xref]">{{ source.label }}</a>
           </td>
         </tr>
       }

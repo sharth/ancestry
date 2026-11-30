@@ -64,10 +64,10 @@ describe("SourcesComponent", () => {
       .getAllByRole("link")
       .map((link) => link.textContent.trim());
     expect(links).toEqual([
-      "@S2@",
-      "@S9@",
       "baptisms",
       "Burials",
+      "Source @S2@",
+      "Source @S9@",
       "Zebra Census",
     ]);
   });

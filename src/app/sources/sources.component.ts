@@ -2,7 +2,7 @@ import { Component, computed, input, viewChild } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
-import type { GedcomSource } from "../../gedcom/gedcomSource";
+import { labelledRecords } from "../../util/record-label";
 import { GedcomEditorButtonComponent } from "../gedcom-editor-button/gedcom-editor-button.component";
 import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 
@@ -22,13 +22,7 @@ export class SourcesComponent implements ComponentWithUnsavedChanges {
     return this.gedcomEditorButton()?.hasUnsavedChanges() ?? false;
   }
 
-  vm = computed(() => {
-    const ancestryDatabase = this.ancestryDatabase();
-    const sources = Object.values(ancestryDatabase.sources);
-    // Sort by the same label the template shows for each source.
-    const label = (source: GedcomSource) => source.abbr || source.xref;
-    sources.sort((lhs, rhs) => label(lhs).localeCompare(label(rhs)));
-
-    return { sources };
-  });
+  readonly vm = computed(() => ({
+    sources: labelledRecords(this.ancestryDatabase(), "SOUR"),
+  }));
 }

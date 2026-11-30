@@ -4,8 +4,9 @@ import { RouterModule } from "@angular/router";
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import { gedcomFamilyFacts } from "../../gedcom/gedcomFactMetadata";
 import { getFamilySourceCitations } from "../../gedcom/gedcomFamily";
-import type { GedcomSource } from "../../gedcom/gedcomSource";
 import type { GedcomSourceCitation } from "../../gedcom/gedcomSourceCitation";
+import { recordLabel } from "../../util/record-label";
+import { sortBy } from "../../util/sort-by";
 
 @Component({
   selector: "app-family-sources",
@@ -47,21 +48,17 @@ export class FamilySourcesComponent {
 
     return {
       family,
-      sourceGroups: Array.from(sourceGroups.entries())
-        .map(([sourceXref, rows]) => ({
+      sourceGroups: sortBy(
+        Array.from(sourceGroups.entries()).map(([sourceXref, rows]) => ({
           sourceXref,
-          source: ancestryDatabase.sources[sourceXref],
+          label: recordLabel(ancestryDatabase, {
+            type: "SOUR",
+            xref: sourceXref,
+          }),
           rows,
-        }))
-        // Sort by the same label the template shows for each source.
-        .sort((a, b) => sourceLabel(a).localeCompare(sourceLabel(b))),
+        })),
+        (group) => group.label,
+      ),
     };
   });
-}
-
-function sourceLabel(group: {
-  sourceXref: string;
-  source?: GedcomSource;
-}): string {
-  return group.source?.abbr || group.source?.title || group.sourceXref;
 }

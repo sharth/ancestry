@@ -16,10 +16,10 @@ import {
   type GedcomMultimediaLink,
 } from "../../gedcom/gedcomMultimediaLink";
 import { IdGenerator } from "../../util/id-generator";
+import { recordOptions } from "../../util/record-label";
 import { focusLastEntry } from "./focus-last-entry";
 import { GEDCOM_EDITOR } from "./gedcom-editor-interface";
 import { InputMultimediaCropComponent } from "./input-multimedia-crop.component";
-import { recordOptions } from "./record-label";
 
 @Component({
   selector: "app-input-multimedia-links",

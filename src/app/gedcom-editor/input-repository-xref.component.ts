@@ -3,8 +3,8 @@ import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { IdGenerator } from "../../util/id-generator";
+import { recordOptions } from "../../util/record-label";
 import { GEDCOM_EDITOR } from "./gedcom-editor-interface";
-import { recordOptions } from "./record-label";
 
 @Component({
   selector: "app-input-repository-xref",
