@@ -5,11 +5,11 @@ import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import type { GedcomFactSharedWith } from "../../gedcom/gedcomFact";
 import { IdGenerator } from "../../util/id-generator";
 import { focusLastEntry } from "./focus-last-entry";
-import { InputIndividualXrefComponent } from "./input-individual-xref.component";
+import { InputRecordXrefComponent } from "./input-record-xref.component";
 
 @Component({
   selector: "app-input-shared-with",
-  imports: [FormField, InputIndividualXrefComponent],
+  imports: [FormField, InputRecordXrefComponent],
   templateUrl: "./input-shared-with.component.html",
   styleUrl: "./input.component.css",
   host: { "[class.empty-list]": "collapseWhenEmpty() && form.length === 0" },

@@ -1,0 +1,29 @@
+<div class="d-flex gap-2 align-items-center">
+  <div class="form-floating flex-grow-1">
+    <select [id]="id" class="form-select" [formField]="form">
+      <option selected value="">{{ pickerType().placeholder }}</option>
+      @for (option of options(); track option.xref) {
+        <option [value]="option.xref">{{ option.label }}</option>
+      }
+    </select>
+    <label [for]="id">{{ label() ?? pickerType().label }}</label>
+  </div>
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-primary text-nowrap"
+    [disabled]="!gedcomEditor"
+    (click)="createNewRecord()"
+    [title]="'Create a new ' + pickerType().noun + ' and open in tab'"
+  >
+    <i class="bi bi-plus"></i> New
+  </button>
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary text-nowrap"
+    [disabled]="!gedcomEditor || !value()"
+    (click)="editRecord()"
+    [title]="'Edit this ' + pickerType().noun + ' in a session tab'"
+  >
+    <i class="bi bi-pencil"></i> Edit
+  </button>
+</div>

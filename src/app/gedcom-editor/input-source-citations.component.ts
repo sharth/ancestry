@@ -10,13 +10,13 @@ import { IdGenerator } from "../../util/id-generator";
 import { focusLastEntry } from "./focus-last-entry";
 import { InputMultimediaLinksComponent } from "./input-multimedia-links.component";
 import { InputNotesComponent } from "./input-notes.component";
-import { InputSourceXrefComponent } from "./input-source-xref.component";
+import { InputRecordXrefComponent } from "./input-record-xref.component";
 
 @Component({
   selector: "app-input-source-citations",
   imports: [
     FormField,
-    InputSourceXrefComponent,
+    InputRecordXrefComponent,
     InputNotesComponent,
     InputMultimediaLinksComponent,
   ],

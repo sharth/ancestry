@@ -9,7 +9,7 @@ import {
 import type { GedcomFamily } from "../../gedcom/gedcomFamily";
 import { InputFamilyChildrenComponent } from "./input-family-children.component";
 import { InputFamilyFactsComponent } from "./input-family-facts.component";
-import { InputIndividualXrefComponent } from "./input-individual-xref.component";
+import { InputRecordXrefComponent } from "./input-record-xref.component";
 import { InputSourceCitationsComponent } from "./input-source-citations.component";
 
 type FamilyMembers = Pick<
@@ -24,7 +24,7 @@ type FamilyMembers = Pick<
   selector: "app-input-family",
   imports: [
     FormField,
-    InputIndividualXrefComponent,
+    InputRecordXrefComponent,
     InputFamilyChildrenComponent,
     InputFamilyFactsComponent,
     InputSourceCitationsComponent,

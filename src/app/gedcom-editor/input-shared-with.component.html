@@ -28,10 +28,11 @@
             (click)="removeSharedEvent($index)"
           ></button>
         </summary>
-        <app-input-individual-xref
+        <app-input-record-xref
+          type="INDI"
           [formField]="formGroup.xref"
           [workingDatabase]="workingDatabase()"
-        ></app-input-individual-xref>
+        ></app-input-record-xref>
         <div class="form-floating">
           <input
             class="form-control"

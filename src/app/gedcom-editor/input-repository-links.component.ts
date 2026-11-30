@@ -7,8 +7,8 @@ import {
   type GedcomRepositoryLink,
 } from "../../gedcom/gedcomRepositoryLink";
 import { focusLastEntry } from "./focus-last-entry";
+import { InputRecordXrefComponent } from "./input-record-xref.component";
 import { InputRepositoryCallNumbersComponent } from "./input-repository-call-numbers.component";
-import { InputRepositoryXrefComponent } from "./input-repository-xref.component";
 
 @Component({
   selector: "app-input-repository-links",
@@ -17,7 +17,7 @@ import { InputRepositoryXrefComponent } from "./input-repository-xref.component"
   imports: [
     FormField,
     InputRepositoryCallNumbersComponent,
-    InputRepositoryXrefComponent,
+    InputRecordXrefComponent,
   ],
 })
 export class InputRepositoryLinksComponent implements FormValueControl<

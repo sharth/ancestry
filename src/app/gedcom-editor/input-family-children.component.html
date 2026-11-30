@@ -11,11 +11,12 @@
   @for (childXref of form; track childXref) {
     <div class="d-flex gap-2 align-items-center mb-2">
       <div class="flex-grow-1">
-        <app-input-individual-xref
+        <app-input-record-xref
+          type="INDI"
           [formField]="childXref"
           label="Child"
           [workingDatabase]="workingDatabase()"
-        ></app-input-individual-xref>
+        ></app-input-record-xref>
       </div>
       <button
         class="btn btn-sm btn-outline-danger bi-trash"

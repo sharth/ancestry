@@ -31,10 +31,11 @@
           {{ source?.abbr || sourceXref }}
         </summary>
         <div class="form-floating">
-          <app-input-source-xref
+          <app-input-record-xref
+            type="SOUR"
             [formField]="formGroup.sourceXref"
             [workingDatabase]="workingDatabase()"
-          ></app-input-source-xref>
+          ></app-input-record-xref>
         </div>
         <div class="fields-grid">
           <div class="form-floating">

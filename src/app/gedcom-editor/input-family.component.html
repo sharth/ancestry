@@ -1,17 +1,19 @@
 @if (family(); as family) {
-  <app-input-individual-xref
+  <app-input-record-xref
+    type="INDI"
     [value]="family.husbandXref"
     label="Husband"
     (valueChange)="updateFamilyMembers({ husbandXref: $event })"
     [workingDatabase]="value()"
-  ></app-input-individual-xref>
+  ></app-input-record-xref>
 
-  <app-input-individual-xref
+  <app-input-record-xref
+    type="INDI"
     [value]="family.wifeXref"
     label="Wife"
     (valueChange)="updateFamilyMembers({ wifeXref: $event })"
     [workingDatabase]="value()"
-  ></app-input-individual-xref>
+  ></app-input-record-xref>
 
   <app-input-family-children
     [value]="family.childXrefs"

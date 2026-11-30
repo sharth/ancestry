@@ -45,9 +45,7 @@ describe("InputFamilyChildrenComponent", () => {
     expect(element.querySelector("summary")?.textContent).toContain(
       "Children (2)",
     );
-    expect(element.querySelectorAll("app-input-individual-xref")).toHaveLength(
-      2,
-    );
+    expect(element.querySelectorAll("app-input-record-xref")).toHaveLength(2);
   });
 
   it("labels each child picker Child", () => {
@@ -65,9 +63,7 @@ describe("InputFamilyChildrenComponent", () => {
     await fixture.whenStable();
 
     expect(component.value()).toEqual(["@I1@", "@I2@", ""]);
-    expect(element.querySelectorAll("app-input-individual-xref")).toHaveLength(
-      3,
-    );
+    expect(element.querySelectorAll("app-input-record-xref")).toHaveLength(3);
   });
 
   it("removes the child whose Remove button is clicked", async () => {
@@ -84,8 +80,6 @@ describe("InputFamilyChildrenComponent", () => {
     await fixture.whenStable();
 
     expect(component.value()).toEqual(["@I2@"]);
-    expect(element.querySelectorAll("app-input-individual-xref")).toHaveLength(
-      1,
-    );
+    expect(element.querySelectorAll("app-input-record-xref")).toHaveLength(1);
   });
 });
