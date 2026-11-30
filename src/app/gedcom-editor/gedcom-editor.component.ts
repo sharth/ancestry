@@ -75,25 +75,14 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   readonly finished = output();
 
   // `tabs()` with each empty xref resolved to the next available xref for
-  // a new record of that type.
+  // a new record of that type. Each is resolved against the database with
+  // the tabs before it added, so two new records never share an xref.
   private readonly initialTabs = computed(() => {
-    const database = this.ancestryDatabase();
+    let database = this.ancestryDatabase();
     return this.tabs().map((tab): TabInformation => {
-      if (tab.xref) return tab;
-      switch (tab.type) {
-        case "INDI":
-          return { type: "INDI", xref: calculateNextIndividualXref(database) };
-        case "SOUR":
-          return { type: "SOUR", xref: calculateNextSourceXref(database) };
-        case "OBJE":
-          return { type: "OBJE", xref: calculateNextMultimediaXref(database) };
-        case "REPO":
-          return { type: "REPO", xref: calculateNextRepositoryXref(database) };
-        case "FAM":
-          return { type: "FAM", xref: calculateNextFamilyXref(database) };
-        case "SUBM":
-          return { type: "SUBM", xref: calculateNextSubmitterXref(database) };
-      }
+      const resolved = resolveTab(database, tab);
+      database = withNewRecords(database, [resolved]);
+      return resolved;
     });
   });
 
@@ -536,6 +525,29 @@ function moveRecord<T>(
     delete from[xref];
   }
   return record;
+}
+
+// The tab, with an empty xref resolved to the next available xref in the
+// database for a new record of its type.
+function resolveTab(
+  database: GedcomDatabase,
+  tab: TabInformation,
+): TabInformation {
+  if (tab.xref) return tab;
+  switch (tab.type) {
+    case "INDI":
+      return { type: "INDI", xref: calculateNextIndividualXref(database) };
+    case "SOUR":
+      return { type: "SOUR", xref: calculateNextSourceXref(database) };
+    case "OBJE":
+      return { type: "OBJE", xref: calculateNextMultimediaXref(database) };
+    case "REPO":
+      return { type: "REPO", xref: calculateNextRepositoryXref(database) };
+    case "FAM":
+      return { type: "FAM", xref: calculateNextFamilyXref(database) };
+    case "SUBM":
+      return { type: "SUBM", xref: calculateNextSubmitterXref(database) };
+  }
 }
 
 // Adds an empty record for each tab whose xref isn't in the database yet.
