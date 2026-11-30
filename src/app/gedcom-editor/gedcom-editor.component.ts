@@ -38,6 +38,7 @@ import {
   EditorMultimediaFilesComponent,
   multimediasWithPendingFile,
 } from "./editor-multimedia-files.component";
+import { familyMembers, linkFamilyMembers } from "./family-members";
 import {
   GEDCOM_EDITOR,
   type GedcomEditorInterface,
@@ -192,7 +193,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
       produce((state) => {
         moveRecord(state.working, state.deleted, tab);
         if (tab.type === "FAM")
-          linkFamilyMembers(state, state.deleted.families[tab.xref], false);
+          relinkFamily(state, state.deleted.families[tab.xref], false);
       }),
     );
   }
@@ -202,7 +203,7 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
       produce((state) => {
         moveRecord(state.deleted, state.working, tab);
         if (tab.type === "FAM")
-          linkFamilyMembers(state, state.working.families[tab.xref], true);
+          relinkFamily(state, state.working.families[tab.xref], true);
       }),
     );
   }
@@ -387,31 +388,20 @@ function moveRecord(
   delete from[records][xref];
 }
 
-// Adds the family to (or removes it from) its members' FAMS/FAMC, which
-// mirror its HUSB/WIFE/CHIL. A member may be deleted too, and keeps its
-// links right for its undo.
-function linkFamilyMembers(
+// Adds the family to (or removes it from) its members' FAMS/FAMC. A member
+// may be deleted too, and keeps its links right for its undo.
+function relinkFamily(
   { working, deleted }: EditorState,
   family: GedcomFamily | undefined,
   linked: boolean,
 ) {
   if (!family) return;
-  const relink = (familyXrefs: string[]) =>
-    linked
-      ? familyXrefs.includes(family.xref)
-        ? familyXrefs
-        : [...familyXrefs, family.xref]
-      : familyXrefs.filter((familyXref) => familyXref !== family.xref);
-  for (const spouseXref of [family.husbandXref, family.wifeXref]) {
-    const spouse =
-      working.individuals[spouseXref] ?? deleted.individuals[spouseXref];
-    if (spouse) spouse.parentOfFamilyXrefs = relink(spouse.parentOfFamilyXrefs);
-  }
-  for (const childXref of family.childXrefs) {
-    const child =
-      working.individuals[childXref] ?? deleted.individuals[childXref];
-    if (child) child.childOfFamilyXrefs = relink(child.childOfFamilyXrefs);
-  }
+  linkFamilyMembers(
+    (xref) => working.individuals[xref] ?? deleted.individuals[xref],
+    family.xref,
+    familyMembers(family),
+    linked,
+  );
 }
 
 // Adds an empty record for the tab, if its xref isn't in the database yet.
