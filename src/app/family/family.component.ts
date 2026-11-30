@@ -3,12 +3,12 @@ import { RouterModule } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import { fullname } from "../../gedcom/gedcomIndividual";
-import { EditorButtonComponent } from "../editor-button/editor-button.component";
+import { GedcomEditorButtonComponent } from "../gedcom-editor-button/gedcom-editor-button.component";
 import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 
 @Component({
   selector: "app-family",
-  imports: [RouterModule, EditorButtonComponent],
+  imports: [RouterModule, GedcomEditorButtonComponent],
   templateUrl: "./family.component.html",
   styleUrl: "./family.component.css",
 })
@@ -17,10 +17,10 @@ export class FamilyComponent implements ComponentWithUnsavedChanges {
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
   readonly xref = input.required<string>();
 
-  readonly editorButton = viewChild(EditorButtonComponent);
+  readonly gedcomEditorButton = viewChild(GedcomEditorButtonComponent);
 
   hasUnsavedChanges(): boolean {
-    return this.editorButton()?.hasUnsavedChanges() ?? false;
+    return this.gedcomEditorButton()?.hasUnsavedChanges() ?? false;
   }
 
   readonly vm = computed(() => {

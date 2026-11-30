@@ -11,11 +11,11 @@ import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
  * to add a new one.
  */
 @Component({
-  selector: "app-editor-button",
+  selector: "app-gedcom-editor-button",
   imports: [GedcomEditorDialogComponent],
-  templateUrl: "./editor-button.component.html",
+  templateUrl: "./gedcom-editor-button.component.html",
 })
-export class EditorButtonComponent implements ComponentWithUnsavedChanges {
+export class GedcomEditorButtonComponent implements ComponentWithUnsavedChanges {
   readonly tabs = input.required<TabInformation[]>();
   readonly ancestryDatabase = input.required<GedcomDatabase>();
   readonly icon = input.required<"pencil" | "plus">();

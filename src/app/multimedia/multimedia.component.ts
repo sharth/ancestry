@@ -6,8 +6,8 @@ import {
   type GedcomResourceValue,
 } from "../../database/ancestry.service";
 import { serializeGedcomMultimedia } from "../../gedcom/gedcomMultimedia";
-import { EditorButtonComponent } from "../editor-button/editor-button.component";
 import { GedcomDisplayComponent } from "../gedcom-display/gedcom-display.component";
+import { GedcomEditorButtonComponent } from "../gedcom-editor-button/gedcom-editor-button.component";
 import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 import { MultimediaCitationsComponent } from "./multimedia-citations.component";
 import { MultimediaPreviewComponent } from "./multimedia-preview.component";
@@ -17,7 +17,7 @@ import { MultimediaSourcesComponent } from "./multimedia-sources.component";
   selector: "app-multimedia",
   imports: [
     RouterModule,
-    EditorButtonComponent,
+    GedcomEditorButtonComponent,
     MultimediaPreviewComponent,
     MultimediaCitationsComponent,
     MultimediaSourcesComponent,
@@ -32,10 +32,10 @@ export class MultimediaComponent implements ComponentWithUnsavedChanges {
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
   readonly xref = input.required<string>();
 
-  readonly editorButton = viewChild(EditorButtonComponent);
+  readonly gedcomEditorButton = viewChild(GedcomEditorButtonComponent);
 
   hasUnsavedChanges(): boolean {
-    return this.editorButton()?.hasUnsavedChanges() ?? false;
+    return this.gedcomEditorButton()?.hasUnsavedChanges() ?? false;
   }
 
   readonly vm = computed(() => {
