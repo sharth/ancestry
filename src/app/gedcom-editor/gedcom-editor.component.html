@@ -61,41 +61,16 @@
       >
         <div class="fw-bold mb-1 small text-secondary">Create New Record</div>
         <div class="d-flex flex-wrap gap-1 mb-2">
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-secondary"
-            (click)="openNewIndividual()"
-          >
-            <i class="bi bi-person me-1"></i>Individual
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-secondary"
-            (click)="openNewFamily()"
-          >
-            <i class="bi bi-people me-1"></i>Family
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-secondary"
-            (click)="openNewSource()"
-          >
-            <i class="bi bi-journal-bookmark me-1"></i>Source
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-secondary"
-            (click)="openNewRepository()"
-          >
-            <i class="bi bi-building me-1"></i>Repository
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-secondary"
-            (click)="openNewMultimedia()"
-          >
-            <i class="bi bi-image me-1"></i>Multimedia
-          </button>
+          @for (type of newRecordTypes; track type) {
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              (click)="openNewRecord(type)"
+            >
+              <i class="bi me-1" [class]="recordTypes[type].icon"></i
+              >{{ recordTypes[type].label | titlecase }}
+            </button>
+          }
         </div>
         <div class="fw-bold mb-1 small text-secondary">
           Open Existing Record

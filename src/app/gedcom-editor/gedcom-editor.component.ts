@@ -1,3 +1,4 @@
+import { TitleCasePipe } from "@angular/common";
 import {
   Component,
   computed,
@@ -52,6 +53,7 @@ import { OpenExistingRecordComponent } from "./open-existing-record.component";
 @Component({
   selector: "app-gedcom-editor",
   imports: [
+    TitleCasePipe,
     EditorMultimediaFilesComponent,
     FormField,
     GedcomDiffComponent,
@@ -75,6 +77,16 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   readonly tabs = input.required<TabInformation[]>();
   readonly ancestryDatabase = input.required<GedcomDatabase>();
   readonly finished = output();
+
+  protected readonly recordTypes = recordTypes;
+  // The types the "Add to Session" menu can create, in its order.
+  protected readonly newRecordTypes = [
+    "INDI",
+    "FAM",
+    "SOUR",
+    "REPO",
+    "OBJE",
+  ] as const;
 
   // `tabs()` with each empty xref resolved to the next available xref for
   // a new record of that type.
@@ -150,61 +162,16 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
     );
   });
 
-  openNewIndividual(): string {
-    const xref = calculateNextIndividualXref(this.workingDatabase());
-    this.openNewTab({ type: "INDI", xref });
-    return xref;
-  }
-
-  openIndividual(xref: string) {
-    this.openTab({ type: "INDI", xref });
-  }
-
-  openNewMultimedia(): string {
-    const xref = calculateNextMultimediaXref(this.workingDatabase());
-    this.openNewTab({ type: "OBJE", xref });
-    return xref;
-  }
-
-  openMultimedia(xref: string) {
-    this.openTab({ type: "OBJE", xref });
-  }
-
-  openNewRepository(): string {
-    const xref = calculateNextRepositoryXref(this.workingDatabase());
-    this.openNewTab({ type: "REPO", xref });
-    return xref;
-  }
-
-  openRepository(xref: string) {
-    this.openTab({ type: "REPO", xref });
-  }
-
-  openNewSource(): string {
-    const xref = calculateNextSourceXref(this.workingDatabase());
-    this.openNewTab({ type: "SOUR", xref });
-    return xref;
-  }
-
-  openSource(xref: string) {
-    this.openTab({ type: "SOUR", xref });
-  }
-
-  openNewFamily(): string {
-    const xref = calculateNextFamilyXref(this.workingDatabase());
-    this.openNewTab({ type: "FAM", xref });
-    return xref;
-  }
-
-  openFamily(xref: string) {
-    this.openTab({ type: "FAM", xref });
-  }
-
-  private openNewTab(tabInformation: TabInformation) {
+  openNewRecord(type: TabInformation["type"]): string {
+    const tabInformation = {
+      type,
+      xref: recordTypes[type].nextXref(this.workingDatabase()),
+    };
     this.updateWorkingDatabase((database) =>
       withNewRecords(database, [tabInformation]),
     );
     this.openTab(tabInformation);
+    return tabInformation.xref;
   }
 
   openTab(tabInformation: TabInformation) {

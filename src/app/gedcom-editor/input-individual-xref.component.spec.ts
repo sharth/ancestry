@@ -46,33 +46,33 @@ describe("InputIndividualXrefComponent", () => {
 
 describe("InputIndividualXrefComponent with an editor", () => {
   it("creates a new individual and selects it", async () => {
-    const openNewIndividual = vi.fn().mockReturnValue("@I7@");
+    const openNewRecord = vi.fn().mockReturnValue("@I7@");
     const { fixture } = await render(InputIndividualXrefComponent, {
       bindings: [inputBinding("workingDatabase", signal(newGedcomDatabase()))],
-      providers: [{ provide: GEDCOM_EDITOR, useValue: { openNewIndividual } }],
+      providers: [{ provide: GEDCOM_EDITOR, useValue: { openNewRecord } }],
       waitForStableOnRender: true,
     });
 
     screen.getByRole("button", { name: /New/ }).click();
 
-    expect(openNewIndividual).toHaveBeenCalledOnce();
+    expect(openNewRecord).toHaveBeenCalledExactlyOnceWith("INDI");
     expect(fixture.componentInstance.value()).toBe("@I7@");
   });
 
   it("opens the selected individual", async () => {
-    const openIndividual = vi.fn();
+    const openTab = vi.fn();
     await render(InputIndividualXrefComponent, {
       bindings: [
         inputBinding("workingDatabase", signal(newGedcomDatabase())),
         inputBinding("value", signal("@I3@")),
       ],
-      providers: [{ provide: GEDCOM_EDITOR, useValue: { openIndividual } }],
+      providers: [{ provide: GEDCOM_EDITOR, useValue: { openTab } }],
       waitForStableOnRender: true,
     });
 
     screen.getByRole("button", { name: /Edit/ }).click();
 
-    expect(openIndividual).toHaveBeenCalledWith("@I3@");
+    expect(openTab).toHaveBeenCalledWith({ type: "INDI", xref: "@I3@" });
   });
 
   it("disables Edit until an individual is selected", async () => {

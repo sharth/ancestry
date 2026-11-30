@@ -62,12 +62,12 @@ function renderWithFamilies(providers: Provider[]) {
 }
 
 describe("InputIndividualComponent family buttons", () => {
-  const openFamily = vi.fn();
+  const openTab = vi.fn();
 
   beforeEach(async () => {
-    openFamily.mockClear();
+    openTab.mockClear();
     await renderWithFamilies([
-      { provide: GEDCOM_EDITOR, useValue: { openFamily } },
+      { provide: GEDCOM_EDITOR, useValue: { openTab } },
     ]);
   });
 
@@ -75,12 +75,12 @@ describe("InputIndividualComponent family buttons", () => {
     const button = screen.getByRole("button", { name: /Spouse in/ });
     expect(button.textContent).toContain("Mary /Jones/");
     button.click();
-    expect(openFamily).toHaveBeenCalledWith("@F2@");
+    expect(openTab).toHaveBeenCalledWith({ type: "FAM", xref: "@F2@" });
   });
 
   it("opens the family the individual is a child of", () => {
     screen.getByRole("button", { name: /Child of/ }).click();
-    expect(openFamily).toHaveBeenCalledWith("@F1@");
+    expect(openTab).toHaveBeenCalledWith({ type: "FAM", xref: "@F1@" });
   });
 });
 
