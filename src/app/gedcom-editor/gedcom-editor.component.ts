@@ -116,8 +116,8 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   // Everything the editor edits, reset whenever the file is reloaded:
   // - working: the GedcomDatabase that the form edits, and that submitting
   //   saves. It starts from ancestryDatabase(), with a new record for each
-  //   of initialTabs() that isn't in it yet. The openNew*() methods add the
-  //   records they create.
+  //   of initialTabs() that isn't in it yet. openNewRecord() adds the
+  //   record it creates.
   // - deleted: the records deleted in this session. Deleting moves a record
   //   out of working into here, and undoDelete() moves it back with its
   //   edits. Its tab stays open, showing a "Deleted" card instead of a form.
@@ -282,7 +282,8 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
 
   hasUnsavedChanges(): boolean {
     // dirty() only flips on user edits, not on programmatic updates such as
-    // openNewTab(). A delete removes the record's fields, so check those too.
+    // openNewRecord(). A delete removes the record's fields, so check those
+    // too.
     return (
       this.form().dirty() ||
       Object.values(recordTypes).some(
