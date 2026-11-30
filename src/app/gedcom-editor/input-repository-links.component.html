@@ -23,14 +23,11 @@
             "Unknown repository"
         }}
       </summary>
-      <div class="d-flex gap-2 align-items-center mb-2">
-        <div class="flex-grow-1">
-          <app-input-repository-xref
-            [formField]="formGroup.repositoryXref"
-            [workingDatabase]="workingDatabase()"
-          ></app-input-repository-xref>
-        </div>
-      </div>
+      <app-input-repository-xref
+        class="d-block mb-2"
+        [formField]="formGroup.repositoryXref"
+        [workingDatabase]="workingDatabase()"
+      ></app-input-repository-xref>
       <app-input-repository-call-numbers
         [formField]="formGroup.callNumbers"
       ></app-input-repository-call-numbers>

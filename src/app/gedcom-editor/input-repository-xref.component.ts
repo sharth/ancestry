@@ -3,6 +3,7 @@ import { FormField, form, type FormValueControl } from "@angular/forms/signals";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { IdGenerator } from "../../util/id-generator";
+import { GEDCOM_EDITOR } from "./gedcom-editor-interface";
 import { recordOptions } from "./record-label";
 
 @Component({
@@ -13,6 +14,8 @@ import { recordOptions } from "./record-label";
 })
 export class InputRepositoryXrefComponent implements FormValueControl<string> {
   readonly id = inject(IdGenerator).getId("input-repository-xref");
+  readonly gedcomEditor = inject(GEDCOM_EDITOR, { optional: true });
+
   readonly workingDatabase = input.required<GedcomDatabase>();
 
   readonly value = model<string>("");
@@ -21,6 +24,12 @@ export class InputRepositoryXrefComponent implements FormValueControl<string> {
   readonly options = computed(() =>
     recordOptions(this.workingDatabase(), "REPO"),
   );
+
+  createNewRepository() {
+    if (this.gedcomEditor) {
+      this.value.set(this.gedcomEditor.openNewRecord("REPO"));
+    }
+  }
 
   focus() {
     this.form().focusBoundControl();
