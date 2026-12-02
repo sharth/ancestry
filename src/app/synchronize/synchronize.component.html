@@ -1,0 +1,180 @@
+<h1>Synchronize</h1>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item">
+    <span class="nav-link active" aria-current="page">FamilySearch</span>
+  </li>
+</ul>
+
+<div class="card mb-3">
+  <div class="card-body">
+    @if (familySearch.isLoading()) {
+      <p>Reading the FamilySearch file…</p>
+    } @else if (familySearch.error()) {
+      <p class="text-danger">
+        The FamilySearch file couldn't be read. The browser may need your
+        permission again.
+      </p>
+      <button class="btn btn-outline-primary me-2" (click)="grantAccess()">
+        Grant Access
+      </button>
+    } @else if (familySearch.value(); as tree) {
+      <p>
+        {{ tree.fileName }}, downloaded
+        {{ tree.downloadDate || "on an unknown date" }}.
+      </p>
+    } @else {
+      <p>
+        Choose a GEDCOM file downloaded from FamilySearch with getmyancestors,
+        e.g. <code>getmyancestors -o familysearch.ged</code>. People already
+        linked by a FamilySearch EXID are the starting point: their parents,
+        spouses and children are matched up on both sides, and so on outward.
+        Nothing changes until you submit a suggested EXID.
+      </p>
+    }
+    <button class="btn btn-outline-primary" (click)="chooseFamilySearchFile()">
+      Choose FamilySearch File
+    </button>
+  </div>
+</div>
+
+@if (people(); as people) {
+  <p>
+    Already linked by EXID:
+    {{ people.linkedCount }}
+    {{ people.linkedCount === 1 ? "person" : "people" }}.
+  </p>
+
+  <h2 class="h4">Suggested Links ({{ people.suggestions.length }})</h2>
+  @if (people.suggestions.length === 0) {
+    <p>
+      No more relatives to link. Add a FamilySearch EXID to someone in the
+      download, in the individual editor's External Trees section, to start from
+      them.
+    </p>
+  } @else {
+    <p>
+      These relatives of linked people match someone in the download. Submit to
+      add the FamilySearch EXID.
+    </p>
+    <app-validation-table
+      [columns]="['Individual', 'Found as', 'FamilySearch']"
+      [rows]="people.suggestions"
+      [fixAll]="fixAll"
+    >
+      <ng-template let-row>
+        <div role="cell">
+          <a [routerLink]="['/individual', row.xref]">{{ row.name }}</a>
+        </div>
+        <div role="cell">{{ row.reached }}</div>
+        <div role="cell">
+          <a [href]="row.url" target="_blank" rel="noopener noreferrer nofollow"
+            >{{ row.remoteName }} ({{ row.personId }})</a
+          >
+        </div>
+      </ng-template>
+    </app-validation-table>
+  }
+
+  <h2 class="h4 mt-4">
+    Missing From My Tree ({{ people.onlyOnFamilySearch.length }})
+  </h2>
+  @if (people.onlyOnFamilySearch.length > 0) {
+    <p>In the download, but not matched to anyone in your tree.</p>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th scope="col">On FamilySearch</th>
+            <th scope="col">Relative of</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (person of people.onlyOnFamilySearch; track person.personId) {
+            <tr>
+              <td>
+                <a
+                  [href]="person.url"
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  >{{ person.name }} ({{ person.personId }})</a
+                >
+              </td>
+              <td>{{ person.reached }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <h2 class="h4 mt-4">
+    Missing From FamilySearch ({{ people.onlyInMyTree.length }})
+  </h2>
+  @if (people.onlyInMyTree.length > 0) {
+    <p>
+      Relatives of linked people with no match in the download. They may not be
+      on FamilySearch, or the download may not include them: getmyancestors
+      downloads ancestors by default, so siblings and their families only appear
+      with its <code>-d</code> option.
+    </p>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th scope="col">In my tree</th>
+            <th scope="col">Relative of</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (person of people.onlyInMyTree; track person.xref) {
+            <tr>
+              <td>
+                <a [routerLink]="['/individual', person.xref]">{{
+                  person.name
+                }}</a>
+              </td>
+              <td>{{ person.reached }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (people.notInDownload.length > 0) {
+    <h2 class="h4 mt-4">
+      Not in This Download ({{ people.notInDownload.length }})
+    </h2>
+    <p>These people have a FamilySearch EXID, but aren't in the download.</p>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th scope="col">In my tree</th>
+            <th scope="col">FamilySearch</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (person of people.notInDownload; track person.personId) {
+            <tr>
+              <td>
+                <a [routerLink]="['/individual', person.xref]">{{
+                  person.name
+                }}</a>
+              </td>
+              <td>
+                <a
+                  [href]="person.url"
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  >{{ person.personId }}</a
+                >
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
