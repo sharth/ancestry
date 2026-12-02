@@ -3,6 +3,7 @@ import { RouterLink } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import { fullname } from "../../gedcom/gedcomIndividual";
+import { sortBy } from "../../util/sort-by";
 import { GedcomEditorButtonComponent } from "../gedcom-editor-button/gedcom-editor-button.component";
 import { IndividualLinkComponent } from "../individual-link/individual-link.component";
 import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
@@ -30,10 +31,10 @@ export class FamiliesComponent implements ComponentWithUnsavedChanges {
       return individual ? fullname(individual) : xref;
     };
     return {
-      families: Object.values(ancestryDatabase.families).sort(
-        (lhs, rhs) =>
-          name(lhs.husbandXref).localeCompare(name(rhs.husbandXref)) ||
-          name(lhs.wifeXref).localeCompare(name(rhs.wifeXref)),
+      families: sortBy(
+        Object.values(ancestryDatabase.families),
+        (family) => name(family.husbandXref),
+        (family) => name(family.wifeXref),
       ),
     };
   });

@@ -6,6 +6,7 @@ import {
   surname,
   type GedcomIndividual,
 } from "../../gedcom/gedcomIndividual";
+import { sortBy } from "../../util/sort-by";
 import { GedcomEditorButtonComponent } from "../gedcom-editor-button/gedcom-editor-button.component";
 import { IndividualLinkComponent } from "../individual-link/individual-link.component";
 import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
@@ -39,10 +40,10 @@ export class IndividualsComponent implements ComponentWithUnsavedChanges {
   private individualsBySurname(
     individuals: Record<string, GedcomIndividual>,
   ): { surname?: string; individuals: GedcomIndividual[] }[] {
-    const individualsList = Object.values(individuals).sort(
-      (lhs, rhs) =>
-        surname(lhs).localeCompare(surname(rhs)) ||
-        fullname(lhs).localeCompare(fullname(rhs)),
+    const individualsList = sortBy(
+      Object.values(individuals),
+      surname,
+      fullname,
     );
     return Map.groupBy(individualsList, (individual) => surname(individual))
       .entries()

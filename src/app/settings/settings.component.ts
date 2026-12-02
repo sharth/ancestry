@@ -7,6 +7,7 @@ import {
 } from "../../database/ancestry.service";
 import { fullname, surname } from "../../gedcom/gedcomIndividual";
 import { IdGenerator } from "../../util/id-generator";
+import { sortBy } from "../../util/sort-by";
 
 @Component({
   selector: "app-settings",
@@ -24,18 +25,18 @@ export class SettingsComponent {
   // Everyone in the loaded file, as root person choices, sorted by surname
   // then full name.
   readonly rootIndividualChoices = computed(() =>
-    Object.values(this.gedcomResource.value()?.gedcomDatabase.individuals ?? {})
-      .map((individual) => ({
+    sortBy(
+      Object.values(
+        this.gedcomResource.value()?.gedcomDatabase.individuals ?? {},
+      ).map((individual) => ({
         xref: individual.xref,
         surname: surname(individual),
         name: fullname(individual) || "Unnamed Person",
-      }))
-      .sort(
-        (a, b) =>
-          a.surname.localeCompare(b.surname) ||
-          a.name.localeCompare(b.name) ||
-          a.xref.localeCompare(b.xref),
-      ),
+      })),
+      (choice) => choice.surname,
+      (choice) => choice.name,
+      (choice) => choice.xref,
+    ),
   );
 
   // Set while a chosen directory contains more than one GEDCOM file at its

@@ -4,6 +4,7 @@ import {
   gedcomIndividualFacts,
 } from "../../gedcom/gedcomFactMetadata";
 import { fullname } from "../../gedcom/gedcomIndividual";
+import { sortBy } from "../../util/sort-by";
 
 export interface EventItem {
   eventType: string;
@@ -79,17 +80,18 @@ export function computePlaceGroups(database: GedcomDatabase): PlaceGroup[] {
     }
   }
 
-  return Array.from(placeMap.entries())
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .map(([placeName, addressesMap]) => {
-      const sortedAddresses: AddressGroup[] = Array.from(addressesMap.entries())
-        .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([addressName, events]) => ({
-          name: addressName,
-          events: events,
-        }));
+  return sortBy(placeMap.entries(), ([placeName]) => placeName).map(
+    ([placeName, addressesMap]) => {
+      const sortedAddresses: AddressGroup[] = sortBy(
+        addressesMap.entries(),
+        ([addressName]) => addressName,
+      ).map(([addressName, events]) => ({
+        name: addressName,
+        events: events,
+      }));
       return { name: placeName, addresses: sortedAddresses };
-    });
+    },
+  );
 }
 
 /** URL-safe slug for a single hierarchy segment, e.g. "Cecil County" ->
@@ -164,5 +166,5 @@ export function collectPlaceGroups(node: PlaceTreeNode): PlaceGroup[] {
   for (const child of node.children.values()) {
     groups.push(...collectPlaceGroups(child));
   }
-  return groups.sort((a, b) => a.name.localeCompare(b.name));
+  return sortBy(groups, (group) => group.name);
 }
