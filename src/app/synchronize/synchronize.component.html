@@ -1,0 +1,214 @@
+<h1>Synchronize</h1>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item">
+    <span class="nav-link active" aria-current="page">FamilySearch</span>
+  </li>
+</ul>
+
+<div class="card mb-3">
+  <div class="card-body">
+    @if (familySearch.isLoading()) {
+      <p>Reading the FamilySearch file…</p>
+    } @else if (familySearch.error()) {
+      <p class="text-danger">
+        The FamilySearch file couldn't be read. The browser may need your
+        permission again.
+      </p>
+      <button class="btn btn-outline-primary me-2" (click)="grantAccess()">
+        Grant Access
+      </button>
+    } @else if (familySearch.value(); as tree) {
+      <p>
+        {{ tree.fileName }}, downloaded
+        {{ tree.downloadDate || "on an unknown date" }}.
+      </p>
+    } @else {
+      <p>
+        Choose a GEDCOM file downloaded from FamilySearch with getmyancestors,
+        e.g. <code>getmyancestors -o familysearch.ged</code>. People are matched
+        by the FamilySearch ids in their EXIDs. Nothing is changed in either
+        tree.
+      </p>
+    }
+    <button class="btn btn-outline-primary" (click)="chooseFamilySearchFile()">
+      Choose FamilySearch File
+    </button>
+  </div>
+</div>
+
+@if (people(); as people) {
+  <h2 class="h4">Linked ({{ people.linked.length }})</h2>
+  @if (people.linked.length === 0) {
+    <p>
+      No one in your tree has an EXID with a FamilySearch id from this file.
+    </p>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th scope="col">Individual</th>
+            <th scope="col">FamilySearch</th>
+            <th scope="col">Differences</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (person of people.linked; track person.personId) {
+            <tr>
+              <td>
+                <a [routerLink]="['/individual', person.xref]">{{
+                  person.name
+                }}</a>
+              </td>
+              <td>
+                <a
+                  [href]="person.url"
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  >{{ person.personId }}</a
+                >
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary text-nowrap"
+                  [attr.aria-expanded]="person.personId === selectedPersonId()"
+                  (click)="toggleComparison(person.personId)"
+                >
+                  Compare ({{ person.differences }})
+                </button>
+              </td>
+            </tr>
+            @if (person.personId === selectedPersonId()) {
+              <tr>
+                <td colspan="3">
+                  <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                      <thead>
+                        <tr>
+                          <th scope="col"></th>
+                          <th scope="col">My tree</th>
+                          <th scope="col">FamilySearch</th>
+                          <th scope="col"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of person.rows; track $index) {
+                          <tr>
+                            <th scope="row">{{ row.label }}</th>
+                            <td>
+                              @if (row.mineUrl) {
+                                <a
+                                  [href]="row.mineUrl"
+                                  target="_blank"
+                                  rel="noopener noreferrer nofollow"
+                                  >{{ row.mine }}</a
+                                >
+                              } @else {
+                                {{ row.mine }}
+                              }
+                            </td>
+                            <td>
+                              @if (row.theirsUrl) {
+                                <a
+                                  [href]="row.theirsUrl"
+                                  target="_blank"
+                                  rel="noopener noreferrer nofollow"
+                                  >{{ row.theirs }}</a
+                                >
+                              } @else {
+                                {{ row.theirs }}
+                              }
+                            </td>
+                            <td>
+                              <span
+                                class="badge"
+                                [class.text-bg-success]="row.status === 'same'"
+                                [class.text-bg-warning]="
+                                  row.status === 'different'
+                                "
+                                [class.text-bg-secondary]="
+                                  row.status === 'mine' ||
+                                  row.status === 'theirs'
+                                "
+                                >{{ statusLabels[row.status] }}</span
+                              >
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <h2 class="h4">
+    Only on FamilySearch ({{ people.onlyOnFamilySearch.length }})
+  </h2>
+  @if (people.onlyOnFamilySearch.length > 0) {
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th scope="col">Name on FamilySearch</th>
+          <th scope="col">FamilySearch</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (person of people.onlyOnFamilySearch; track person.personId) {
+          <tr>
+            <td>{{ person.name }}</td>
+            <td>
+              <a
+                [href]="person.url"
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                >{{ person.personId }}</a
+              >
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <h2 class="h4">Not in This Download ({{ people.notInDownload.length }})</h2>
+  @if (people.notInDownload.length > 0) {
+    <p>
+      These people have a FamilySearch EXID, but aren't in the downloaded file.
+    </p>
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th scope="col">Individual</th>
+          <th scope="col">FamilySearch</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (person of people.notInDownload; track person.personId) {
+          <tr>
+            <td>
+              <a [routerLink]="['/individual', person.xref]">{{
+                person.name
+              }}</a>
+            </td>
+            <td>
+              <a
+                [href]="person.url"
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                >{{ person.personId }}</a
+              >
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
