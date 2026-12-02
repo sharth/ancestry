@@ -1,5 +1,5 @@
-import { monthNames } from "../../gedcom/gedcomDate";
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
+import { monthNames } from "../../gedcom/gedcomDate";
 import type { GedcomFact } from "../../gedcom/gedcomFact";
 import { gedcomIndividualFacts } from "../../gedcom/gedcomFactMetadata";
 import type { GedcomIndividual } from "../../gedcom/gedcomIndividual";
