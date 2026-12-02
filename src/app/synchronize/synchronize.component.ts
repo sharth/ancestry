@@ -1,19 +1,24 @@
-import { Component, computed, inject, input, signal } from "@angular/core";
+import { Component, computed, inject, input, viewChild } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import { SynchronizeService } from "../../database/synchronize.service";
+import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { fullname } from "../../gedcom/gedcomIndividual";
 import {
   externalIdentifierLink,
   familySearchPersonIdType,
 } from "../../util/external-identifier-link";
+import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 import {
-  comparePerson,
-  countDifferences,
-  matchFamilySearchPeople,
-  type ComparisonStatus,
-} from "./familysearch-compare";
+  ValidationTableComponent,
+  type ValidationRow,
+} from "../validation/validation-table.component";
+import {
+  applyLinkSuggestions,
+  linkFamilySearchPeople,
+  type Reached,
+} from "./familysearch-link";
 
 function familySearchUrl(personId: string): string {
   return (
@@ -22,81 +27,118 @@ function familySearchUrl(personId: string): string {
   );
 }
 
-/** Compares the local tree with a FamilySearch download from getmyancestors:
- * who is linked by EXID, and how each linked person differs. Read-only. */
+const relationWords = {
+  parent: { M: "Father", F: "Mother", other: "Parent" },
+  spouse: { M: "Husband", F: "Wife", other: "Spouse" },
+  child: { M: "Son", F: "Daughter", other: "Child" },
+};
+
+function nameOf(database: GedcomDatabase, xref: string): string {
+  const individual = database.individuals[xref];
+  return (individual && fullname(individual)) || xref;
+}
+
+// E.g. "Father of John Doe". `database` holds the person; the person they
+// were reached from is always in `local`.
+function describe(
+  database: GedcomDatabase,
+  xref: string,
+  reached: Reached,
+  local: GedcomDatabase,
+): string {
+  const sex = database.individuals[xref]?.sex.sex.toUpperCase();
+  const words = relationWords[reached.relation];
+  const word = sex === "M" ? words.M : sex === "F" ? words.F : words.other;
+  return `${word} of ${nameOf(local, reached.ofXref)}`;
+}
+
+/** Links the local tree to a FamilySearch download from getmyancestors:
+ * suggests FamilySearch EXIDs for relatives of people already linked, and
+ * lists who is on only one side. */
 @Component({
   selector: "app-synchronize",
-  imports: [RouterModule],
+  imports: [RouterModule, ValidationTableComponent],
   templateUrl: "./synchronize.component.html",
 })
-export class SynchronizeComponent {
+export class SynchronizeComponent implements ComponentWithUnsavedChanges {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
 
   private readonly synchronizeService = inject(SynchronizeService);
   readonly familySearch = this.synchronizeService.familySearchResource;
 
-  readonly selectedPersonId = signal<string | undefined>(undefined);
+  readonly table = viewChild(ValidationTableComponent);
 
-  readonly statusLabels: Record<ComparisonStatus, string> = {
-    same: "Same",
-    different: "Different",
-    mine: "Only in my tree",
-    theirs: "Only on FamilySearch",
-  };
+  private readonly remote = computed(() =>
+    this.familySearch.hasValue()
+      ? this.familySearch.value().gedcomDatabase
+      : undefined,
+  );
+
+  private readonly links = computed(() => {
+    const remote = this.remote();
+    return remote === undefined
+      ? undefined
+      : linkFamilySearchPeople(this.ancestryDatabase(), remote);
+  });
 
   readonly people = computed(() => {
-    const tree = this.familySearch.hasValue()
-      ? this.familySearch.value()
-      : undefined;
-    if (tree === undefined) return undefined;
+    const links = this.links();
+    const remote = this.remote();
+    if (links === undefined || remote === undefined) return undefined;
     const local = this.ancestryDatabase();
-    const remote = tree.gedcomDatabase;
-    const match = matchFamilySearchPeople(local, remote);
     const byName = (a: { name: string }, b: { name: string }) =>
       a.name.localeCompare(b.name);
 
     return {
-      linked: match.linked
-        .map((person) => {
-          const rows = comparePerson(
-            local,
-            person.local,
-            remote,
-            person.remote,
-          );
-          return {
-            personId: person.personId,
-            xref: person.local.xref,
-            name: fullname(person.local) || person.local.xref,
-            url: familySearchUrl(person.personId),
-            rows,
-            differences: countDifferences(rows),
-          };
-        })
-        .sort(byName),
-      onlyOnFamilySearch: match.onlyOnFamilySearch
+      linkedCount: links.linked.length,
+      suggestions: links.suggestions.map((suggestion) => ({
+        key: `${suggestion.localXref} ${suggestion.personId}`,
+        xref: suggestion.localXref,
+        name: nameOf(local, suggestion.localXref),
+        remoteName: nameOf(remote, suggestion.remoteXref),
+        personId: suggestion.personId,
+        url: familySearchUrl(suggestion.personId),
+        reached: describe(local, suggestion.localXref, suggestion, local),
+        fixedDatabase: applyLinkSuggestions(local, [suggestion]),
+        editorTabs: [{ type: "INDI" as const, xref: suggestion.localXref }],
+      })) satisfies ValidationRow[],
+      onlyOnFamilySearch: links.onlyOnFamilySearch
         .map((person) => ({
           personId: person.personId,
-          name: fullname(person.remote) || person.personId,
+          name: nameOf(remote, person.remoteXref),
           url: familySearchUrl(person.personId),
+          reached: person.reached
+            ? describe(remote, person.remoteXref, person.reached, local)
+            : "",
         }))
         .sort(byName),
-      notInDownload: match.notInDownload
+      onlyInMyTree: links.onlyInMyTree
         .map((person) => ({
+          xref: person.localXref,
+          name: nameOf(local, person.localXref),
+          reached: describe(local, person.localXref, person, local),
+        }))
+        .sort(byName),
+      notInDownload: links.notInDownload
+        .map((person) => ({
+          xref: person.localXref,
+          name: nameOf(local, person.localXref),
           personId: person.personId,
-          xref: person.local.xref,
-          name: fullname(person.local) || person.local.xref,
           url: familySearchUrl(person.personId),
         }))
         .sort(byName),
     };
   });
 
-  toggleComparison(personId: string) {
-    this.selectedPersonId.update((selected) =>
-      selected === personId ? undefined : personId,
+  readonly fixAll = () =>
+    applyLinkSuggestions(
+      this.ancestryDatabase(),
+      this.links()?.suggestions ?? [],
     );
+
+  hasUnsavedChanges(): boolean {
+    return this.table()?.hasUnsavedChanges() ?? false;
   }
 
   async chooseFamilySearchFile() {
@@ -104,7 +146,6 @@ export class SynchronizeComponent {
       const [fileHandle] = await window.showOpenFilePicker({
         types: [{ description: "Gedcom", accept: { "text/plain": [".ged"] } }],
       });
-      this.selectedPersonId.set(undefined);
       await this.synchronizeService.setFamilySearchFile(fileHandle);
     } catch (err) {
       console.error(err);

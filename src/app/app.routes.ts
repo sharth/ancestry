@@ -235,6 +235,7 @@ export const routes: Routes = [
     component: SynchronizeComponent,
     canActivate: [ancestryDatabaseGuard],
     resources: gedcomResources,
+    canDeactivate: [confirmUnsavedChangesGuard],
   },
   { path: "**", component: PageNotFoundComponent },
 ];

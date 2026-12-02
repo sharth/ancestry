@@ -16,10 +16,19 @@ const LOCAL_GEDCOM = [
   "1 NAME John /Doe/",
   "2 GIVN John",
   "2 SURN Doe",
+  "1 SEX M",
   "1 EXID KWCB-QS1",
   "2 TYPE https://gedcom.io/exid-type/FamilySearch-PersonId",
-  "1 BIRT",
-  "2 DATE 1900",
+  "1 FAMC @F1@",
+  "0 @I2@ INDI",
+  "1 NAME Robert /Doe/",
+  "2 GIVN Robert",
+  "2 SURN Doe",
+  "1 SEX M",
+  "1 FAMS @F1@",
+  "0 @F1@ FAM",
+  "1 HUSB @I2@",
+  "1 CHIL @I1@",
   "0 TRLR",
 ].join("\n");
 
@@ -29,12 +38,23 @@ const FAMILYSEARCH_GEDCOM = [
   "1 DATE 02 Dec 2026",
   "0 @I1@ INDI",
   "1 NAME John /Doe/",
-  "1 BIRT",
-  "2 DATE 1901",
+  "1 SEX M",
+  "1 FAMC @F1@",
   "1 _FSFTID KWCB-QS1",
   "0 @I2@ INDI",
-  "1 NAME Mary /Roe/",
+  "1 NAME Robert /Doe/",
+  "1 SEX M",
+  "1 FAMS @F1@",
   "1 _FSFTID L1AB-CDE",
+  "0 @I3@ INDI",
+  "1 NAME Mary /Roe/",
+  "1 SEX F",
+  "1 FAMS @F1@",
+  "1 _FSFTID M2CD-EFG",
+  "0 @F1@ FAM",
+  "1 HUSB @I2@",
+  "1 WIFE @I3@",
+  "1 CHIL @I1@",
   "0 TRLR",
 ].join("\n");
 
@@ -73,7 +93,7 @@ describe("SynchronizeComponent", () => {
     expect(document.body.textContent).toContain("getmyancestors");
   });
 
-  it("groups people and compares a linked person", async () => {
+  it("suggests EXIDs for relatives and lists who is missing", async () => {
     await renderPage();
     await TestBed.inject(SynchronizeService).setFamilySearchFile(
       await writeOpfsFile("familysearch.ged", FAMILYSEARCH_GEDCOM),
@@ -82,15 +102,13 @@ describe("SynchronizeComponent", () => {
     expect(
       await screen.findByText("familysearch.ged, downloaded 02 Dec 2026."),
     ).toBeTruthy();
-    expect(screen.getByText("Linked (1)")).toBeTruthy();
-    expect(screen.getByText("Only on FamilySearch (1)")).toBeTruthy();
-    expect(screen.getByText("Mary Roe")).toBeTruthy();
+    expect(screen.getByText("Suggested Links (1)")).toBeTruthy();
+    expect(screen.getByText("Father of John Doe")).toBeTruthy();
+    expect(screen.getByText("Robert Doe (L1AB-CDE)")).toBeTruthy();
+    expect(document.body.textContent).toContain("1 EXID L1AB-CDE");
 
-    screen.getByRole("button", { name: "Compare (1)" }).click();
-
-    const birth = await screen.findByRole("rowheader", { name: "Birth" });
-    expect(birth.parentElement?.textContent).toContain("1900");
-    expect(birth.parentElement?.textContent).toContain("1901");
-    expect(birth.parentElement?.textContent).toContain("Different");
+    expect(screen.getByText("Missing From My Tree (1)")).toBeTruthy();
+    expect(screen.getByText("Mary Roe (M2CD-EFG)")).toBeTruthy();
+    expect(screen.getByText("Mother of John Doe")).toBeTruthy();
   });
 });

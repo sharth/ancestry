@@ -26,9 +26,10 @@
     } @else {
       <p>
         Choose a GEDCOM file downloaded from FamilySearch with getmyancestors,
-        e.g. <code>getmyancestors -o familysearch.ged</code>. People are matched
-        by the FamilySearch ids in their EXIDs. Nothing is changed in either
-        tree.
+        e.g. <code>getmyancestors -o familysearch.ged</code>. People already
+        linked by a FamilySearch EXID are the starting point: their parents,
+        spouses and children are matched up on both sides, and so on outward.
+        Nothing changes until you submit a suggested EXID.
       </p>
     }
     <button class="btn btn-outline-primary" (click)="chooseFamilySearchFile()">
@@ -38,23 +39,124 @@
 </div>
 
 @if (people(); as people) {
-  <h2 class="h4">Linked ({{ people.linked.length }})</h2>
-  @if (people.linked.length === 0) {
+  <p>
+    Already linked by EXID:
+    {{ people.linkedCount }}
+    {{ people.linkedCount === 1 ? "person" : "people" }}.
+  </p>
+
+  <h2 class="h4">Suggested Links ({{ people.suggestions.length }})</h2>
+  @if (people.suggestions.length === 0) {
     <p>
-      No one in your tree has an EXID with a FamilySearch id from this file.
+      No more relatives to link. Add a FamilySearch EXID to someone in the
+      download, in the individual editor's External Trees section, to start from
+      them.
     </p>
   } @else {
+    <p>
+      These relatives of linked people match someone in the download. Submit to
+      add the FamilySearch EXID.
+    </p>
+    <app-validation-table
+      [columns]="['Individual', 'Found as', 'FamilySearch']"
+      [rows]="people.suggestions"
+      [fixAll]="fixAll"
+    >
+      <ng-template let-row>
+        <div role="cell">
+          <a [routerLink]="['/individual', row.xref]">{{ row.name }}</a>
+        </div>
+        <div role="cell">{{ row.reached }}</div>
+        <div role="cell">
+          <a [href]="row.url" target="_blank" rel="noopener noreferrer nofollow"
+            >{{ row.remoteName }} ({{ row.personId }})</a
+          >
+        </div>
+      </ng-template>
+    </app-validation-table>
+  }
+
+  <h2 class="h4 mt-4">
+    Missing From My Tree ({{ people.onlyOnFamilySearch.length }})
+  </h2>
+  @if (people.onlyOnFamilySearch.length > 0) {
+    <p>In the download, but not matched to anyone in your tree.</p>
     <div class="table-responsive">
       <table class="table table-striped">
         <thead>
           <tr>
-            <th scope="col">Individual</th>
-            <th scope="col">FamilySearch</th>
-            <th scope="col">Differences</th>
+            <th scope="col">On FamilySearch</th>
+            <th scope="col">Relative of</th>
           </tr>
         </thead>
         <tbody>
-          @for (person of people.linked; track person.personId) {
+          @for (person of people.onlyOnFamilySearch; track person.personId) {
+            <tr>
+              <td>
+                <a
+                  [href]="person.url"
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  >{{ person.name }} ({{ person.personId }})</a
+                >
+              </td>
+              <td>{{ person.reached }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <h2 class="h4 mt-4">
+    Missing From FamilySearch ({{ people.onlyInMyTree.length }})
+  </h2>
+  @if (people.onlyInMyTree.length > 0) {
+    <p>
+      Relatives of linked people with no match in the download. They may not be
+      on FamilySearch, or the download may not include them: getmyancestors
+      downloads ancestors by default, so siblings and their families only appear
+      with its <code>-d</code> option.
+    </p>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th scope="col">In my tree</th>
+            <th scope="col">Relative of</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (person of people.onlyInMyTree; track person.xref) {
+            <tr>
+              <td>
+                <a [routerLink]="['/individual', person.xref]">{{
+                  person.name
+                }}</a>
+              </td>
+              <td>{{ person.reached }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (people.notInDownload.length > 0) {
+    <h2 class="h4 mt-4">
+      Not in This Download ({{ people.notInDownload.length }})
+    </h2>
+    <p>These people have a FamilySearch EXID, but aren't in the download.</p>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th scope="col">In my tree</th>
+            <th scope="col">FamilySearch</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (person of people.notInDownload; track person.personId) {
             <tr>
               <td>
                 <a [routerLink]="['/individual', person.xref]">{{
@@ -69,146 +171,10 @@
                   >{{ person.personId }}</a
                 >
               </td>
-              <td>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-outline-secondary text-nowrap"
-                  [attr.aria-expanded]="person.personId === selectedPersonId()"
-                  (click)="toggleComparison(person.personId)"
-                >
-                  Compare ({{ person.differences }})
-                </button>
-              </td>
             </tr>
-            @if (person.personId === selectedPersonId()) {
-              <tr>
-                <td colspan="3">
-                  <div class="table-responsive">
-                    <table class="table table-sm mb-0">
-                      <thead>
-                        <tr>
-                          <th scope="col"></th>
-                          <th scope="col">My tree</th>
-                          <th scope="col">FamilySearch</th>
-                          <th scope="col"></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (row of person.rows; track $index) {
-                          <tr>
-                            <th scope="row">{{ row.label }}</th>
-                            <td>
-                              @if (row.mineUrl) {
-                                <a
-                                  [href]="row.mineUrl"
-                                  target="_blank"
-                                  rel="noopener noreferrer nofollow"
-                                  >{{ row.mine }}</a
-                                >
-                              } @else {
-                                {{ row.mine }}
-                              }
-                            </td>
-                            <td>
-                              @if (row.theirsUrl) {
-                                <a
-                                  [href]="row.theirsUrl"
-                                  target="_blank"
-                                  rel="noopener noreferrer nofollow"
-                                  >{{ row.theirs }}</a
-                                >
-                              } @else {
-                                {{ row.theirs }}
-                              }
-                            </td>
-                            <td>
-                              <span
-                                class="badge"
-                                [class.text-bg-success]="row.status === 'same'"
-                                [class.text-bg-warning]="
-                                  row.status === 'different'
-                                "
-                                [class.text-bg-secondary]="
-                                  row.status === 'mine' ||
-                                  row.status === 'theirs'
-                                "
-                                >{{ statusLabels[row.status] }}</span
-                              >
-                            </td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
-                  </div>
-                </td>
-              </tr>
-            }
           }
         </tbody>
       </table>
     </div>
-  }
-
-  <h2 class="h4">
-    Only on FamilySearch ({{ people.onlyOnFamilySearch.length }})
-  </h2>
-  @if (people.onlyOnFamilySearch.length > 0) {
-    <table class="table table-striped">
-      <thead>
-        <tr>
-          <th scope="col">Name on FamilySearch</th>
-          <th scope="col">FamilySearch</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (person of people.onlyOnFamilySearch; track person.personId) {
-          <tr>
-            <td>{{ person.name }}</td>
-            <td>
-              <a
-                [href]="person.url"
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                >{{ person.personId }}</a
-              >
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  }
-
-  <h2 class="h4">Not in This Download ({{ people.notInDownload.length }})</h2>
-  @if (people.notInDownload.length > 0) {
-    <p>
-      These people have a FamilySearch EXID, but aren't in the downloaded file.
-    </p>
-    <table class="table table-striped">
-      <thead>
-        <tr>
-          <th scope="col">Individual</th>
-          <th scope="col">FamilySearch</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (person of people.notInDownload; track person.personId) {
-          <tr>
-            <td>
-              <a [routerLink]="['/individual', person.xref]">{{
-                person.name
-              }}</a>
-            </td>
-            <td>
-              <a
-                [href]="person.url"
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                >{{ person.personId }}</a
-              >
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
   }
 }
