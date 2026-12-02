@@ -1,13 +1,9 @@
-<details open>
-  <summary>
-    Children ({{ form.length }})<button
-      type="button"
-      class="btn btn-sm btn-outline-primary ms-auto py-0"
-      (click)="$event.preventDefault(); appendChild()"
-    >
-      <i class="bi bi-plus"></i> Add child
-    </button>
-  </summary>
+<app-input-list-section
+  heading="Children"
+  addLabel="Add child"
+  [count]="form.length"
+  (add)="appendChild()"
+>
   @for (childXref of form; track childXref) {
     <div class="d-flex gap-2 align-items-center mb-2">
       <div class="flex-grow-1">
@@ -25,4 +21,4 @@
       ></button>
     </div>
   }
-</details>
+</app-input-list-section>

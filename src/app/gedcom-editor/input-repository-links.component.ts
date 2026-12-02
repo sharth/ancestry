@@ -7,6 +7,7 @@ import {
   type GedcomRepositoryLink,
 } from "../../gedcom/gedcomRepositoryLink";
 import { focusLastEntry } from "./focus-last-entry";
+import { InputListSectionComponent } from "./input-list-section.component";
 import { InputRepositoryCallNumbersComponent } from "./input-repository-call-numbers.component";
 import { InputRepositoryXrefComponent } from "./input-repository-xref.component";
 
@@ -15,6 +16,7 @@ import { InputRepositoryXrefComponent } from "./input-repository-xref.component"
   templateUrl: "./input-repository-links.component.html",
   styleUrl: "./input.component.css",
   imports: [
+    InputListSectionComponent,
     FormField,
     InputRepositoryCallNumbersComponent,
     InputRepositoryXrefComponent,
