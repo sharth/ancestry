@@ -139,10 +139,9 @@ export class GedcomEditorComponent implements GedcomEditorInterface {
   }
 
   // Signal Forms only creates a field node when something reads it, so this
-  // costs nothing for records that aren't open. That relies on
-  // patches/@angular+forms+*.patch until angular/angular#70627 is
-  // fixed; without it, the form builds a node for every field in the file.
-  // The deleted records are never bound, so only working gets fields.
+  // costs nothing for records that aren't open (this needs
+  // @angular/forms 22.3.2 or later, angular/angular#70627). The deleted
+  // records are never bound, so only working gets fields.
   private readonly editorForm = form(this.editorState);
   // A getter, since reading a child field reads the model, and the inputs
   // aren't set yet while the component is being constructed.
