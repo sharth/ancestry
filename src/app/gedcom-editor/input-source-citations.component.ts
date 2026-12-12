@@ -8,6 +8,7 @@ import {
 } from "../../gedcom/gedcomSourceCitation";
 import { IdGenerator } from "../../util/id-generator";
 import { focusLastEntry } from "./focus-last-entry";
+import { InputListSectionComponent } from "./input-list-section.component";
 import { InputMultimediaLinksComponent } from "./input-multimedia-links.component";
 import { InputNotesComponent } from "./input-notes.component";
 import { InputSourceXrefComponent } from "./input-source-xref.component";
@@ -15,6 +16,7 @@ import { InputSourceXrefComponent } from "./input-source-xref.component";
 @Component({
   selector: "app-input-source-citations",
   imports: [
+    InputListSectionComponent,
     FormField,
     InputSourceXrefComponent,
     InputNotesComponent,

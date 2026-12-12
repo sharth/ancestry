@@ -5,11 +5,16 @@ import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import { newGedcomName, type GedcomName } from "../../gedcom/gedcomName";
 import { IdGenerator } from "../../util/id-generator";
 import { focusLastEntry } from "./focus-last-entry";
+import { InputListSectionComponent } from "./input-list-section.component";
 import { InputSourceCitationsComponent } from "./input-source-citations.component";
 
 @Component({
   selector: "app-input-individual-names",
-  imports: [FormField, InputSourceCitationsComponent],
+  imports: [
+    InputListSectionComponent,
+    FormField,
+    InputSourceCitationsComponent,
+  ],
   templateUrl: "./input-individual-names.component.html",
   styleUrl: "./input.component.css",
 })

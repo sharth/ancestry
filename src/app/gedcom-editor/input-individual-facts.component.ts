@@ -6,10 +6,11 @@ import { newGedcomFact, type GedcomFact } from "../../gedcom/gedcomFact";
 import { gedcomIndividualFacts } from "../../gedcom/gedcomFactMetadata";
 import { focusLastEntry } from "./focus-last-entry";
 import { InputFactComponent } from "./input-fact.component";
+import { InputListSectionComponent } from "./input-list-section.component";
 
 @Component({
   selector: "app-input-individual-facts",
-  imports: [FormField, InputFactComponent],
+  imports: [InputListSectionComponent, FormField, InputFactComponent],
   templateUrl: "./input-individual-facts.component.html",
   styleUrl: "./input.component.css",
 })

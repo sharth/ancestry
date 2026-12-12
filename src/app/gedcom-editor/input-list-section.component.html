@@ -1,0 +1,22 @@
+@if (collapseWhenEmpty() && count() === 0) {
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-primary"
+    (click)="add.emit()"
+  >
+    <i class="bi bi-plus"></i> {{ addLabel() }}
+  </button>
+} @else {
+  <details open>
+    <summary>
+      {{ heading() }} ({{ count() }})<button
+        type="button"
+        class="btn btn-sm btn-outline-primary ms-auto py-0"
+        (click)="$event.preventDefault(); add.emit()"
+      >
+        <i class="bi bi-plus"></i> {{ addLabel() }}
+      </button>
+    </summary>
+    <ng-content />
+  </details>
+}

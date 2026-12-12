@@ -1,13 +1,9 @@
-<details open>
-  <summary>
-    Repositories ({{ form.length }})<button
-      type="button"
-      class="btn btn-sm btn-outline-primary ms-auto py-0"
-      (click)="$event.preventDefault(); appendLink()"
-    >
-      <i class="bi bi-plus"></i> Add repository link
-    </button>
-  </summary>
+<app-input-list-section
+  heading="Repositories"
+  addLabel="Add repository link"
+  [count]="form.length"
+  (add)="appendLink()"
+>
   @for (formGroup of form; track formGroup) {
     @let repositoryXref = formGroup.repositoryXref().value();
     <details open>
@@ -33,4 +29,4 @@
       ></app-input-repository-call-numbers>
     </details>
   }
-</details>
+</app-input-list-section>
