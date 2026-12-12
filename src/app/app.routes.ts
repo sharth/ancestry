@@ -30,6 +30,7 @@ import { SourceGedcomComponent } from "./source/source-gedcom.component";
 import { SourceOverviewComponent } from "./source/source-overview.component";
 import { SourceComponent } from "./source/source.component";
 import { SourcesComponent } from "./sources/sources.component";
+import { SynchronizeComponent } from "./synchronize/synchronize.component";
 import { confirmUnsavedChangesGuard } from "./unsaved-changes.guard";
 import { BibliographyWithoutTitleComponent } from "./validation/bibliography-without-title.component";
 import { DuplicateCallNumbersComponent } from "./validation/duplicate-call-numbers.component";
@@ -228,6 +229,13 @@ export const routes: Routes = [
         canDeactivate: [confirmUnsavedChangesGuard],
       },
     ],
+  },
+  {
+    path: "synchronize",
+    component: SynchronizeComponent,
+    canActivate: [ancestryDatabaseGuard],
+    resources: gedcomResources,
+    canDeactivate: [confirmUnsavedChangesGuard],
   },
   { path: "**", component: PageNotFoundComponent },
 ];
