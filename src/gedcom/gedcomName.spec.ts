@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  newGedcomName,
   parseGedcomName,
   serializeGedcomName,
   type GedcomName,
@@ -38,6 +39,39 @@ describe("GedcomName", () => {
     });
     expect(serializeGedcomName(parseGedcomName(gedcomRecord))).toEqual(
       gedcomRecord,
+    );
+  });
+  it("reads the parts from the value when there are none", () => {
+    const [gedcomRecord] = parseGedcomRecords(
+      ["0 NAME John Paul /Doe/ Jr.", "1 TYPE birth"].join("\n"),
+    );
+
+    expectToBeDefined(gedcomRecord);
+    expect(parseGedcomName(gedcomRecord)).toEqual(
+      newGedcomName({
+        givenName: "John Paul",
+        surname: "Doe",
+        suffix: "Jr.",
+        nameType: "birth",
+      }),
+    );
+  });
+  it("reads a name without a surname as the given name", () => {
+    const [gedcomRecord] = parseGedcomRecords("0 NAME Cher");
+
+    expectToBeDefined(gedcomRecord);
+    expect(parseGedcomName(gedcomRecord)).toEqual(
+      newGedcomName({ givenName: "Cher" }),
+    );
+  });
+  it("prefers the parts over the value", () => {
+    const [gedcomRecord] = parseGedcomRecords(
+      ["0 NAME John /Doe/", "1 GIVN John"].join("\n"),
+    );
+
+    expectToBeDefined(gedcomRecord);
+    expect(parseGedcomName(gedcomRecord)).toEqual(
+      newGedcomName({ givenName: "John" }),
     );
   });
   it("serializes to null if empty", () => {

@@ -101,6 +101,17 @@ export function parseGedcomName(gedcomRecord: GedcomRecord): GedcomName {
     }
   }
 
+  // A NAME may carry only its value, `Given /Surname/ Suffix`, with no
+  // parts (getmyancestors writes names this way). Read the parts from it.
+  const partTags = ["NPFX", "GIVN", "NICK", "SPFX", "SURN", "NSFX"];
+  if (!gedcomRecord.children.some((child) => partTags.includes(child.tag))) {
+    const [, given = "", surname = "", suffix = ""] =
+      /^([^/]*)(?:\/([^/]*)\/)?(.*)$/.exec(gedcomRecord.value) ?? [];
+    gedcomName.givenName = given.trim();
+    gedcomName.surname = surname.trim();
+    gedcomName.suffix = suffix.trim();
+  }
+
   return gedcomName;
 }
 
