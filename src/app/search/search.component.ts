@@ -3,7 +3,7 @@ import { RouterLink } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
-import { fullname } from "../../gedcom/gedcomIndividual";
+import { fullname, nameToString } from "../../gedcom/gedcomIndividual";
 import { IndividualLinkComponent } from "../individual-link/individual-link.component";
 import {
   computePlaceGroups,
@@ -108,16 +108,7 @@ export class SearchComponent {
     const results: IndividualResult[] = [];
     for (const individual of Object.values(database.individuals)) {
       const haystacks = individual.names.flatMap((name) => [
-        [
-          name.prefix,
-          name.givenName,
-          name.nickName,
-          name.surnamePrefix,
-          name.surname,
-          name.suffix,
-        ]
-          .filter(Boolean)
-          .join(" "),
+        nameToString(name),
         name.nickName,
       ]);
       const rank = bestMatchRank(haystacks, query);

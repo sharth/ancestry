@@ -3,7 +3,7 @@ import {
   gedcomFamilyFacts,
   gedcomIndividualFacts,
 } from "../../gedcom/gedcomFactMetadata";
-import { fullname } from "../../gedcom/gedcomIndividual";
+import { individualLabel } from "../../gedcom/gedcomIndividual";
 
 export interface EventItem {
   eventType: string;
@@ -48,7 +48,7 @@ export function computePlaceGroups(database: GedcomDatabase): PlaceGroup[] {
   };
 
   for (const individual of Object.values(database.individuals)) {
-    const name = fullname(individual);
+    const name = individualLabel(individual);
     for (const event of individual.facts) {
       if (event.place || event.address) {
         addEvent(event.place, event.address, {

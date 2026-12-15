@@ -14,7 +14,7 @@
     <ng-template let-row>
       <div role="cell">
         <a [routerLink]="['/individual', row.individual.xref]">
-          {{ row.name || row.individual.xref }}
+          {{ row.name }}
         </a>
       </div>
       <div role="cell">
