@@ -15,6 +15,7 @@ import {
 } from "./gedcomFamily";
 import {
   generateGedcomHeader,
+  newGedcomHeader,
   parseGedcomHeader,
   serializeGedcomHeader,
   type GedcomHeader,
@@ -53,6 +54,7 @@ import {
 import { parseGedcomTrailer, type GedcomTrailer } from "./gedcomTrailer";
 
 export interface GedcomDatabase {
+  header: GedcomHeader;
   submitters: Record<string, GedcomSubmitter>;
   individuals: Record<string, GedcomIndividual>;
   families: Record<string, GedcomFamily>;
@@ -65,6 +67,7 @@ export function newGedcomDatabase(
   fieldsToUpdate: Partial<GedcomDatabase> = {},
 ): GedcomDatabase {
   return {
+    header: newGedcomHeader(),
     submitters: {},
     individuals: {},
     families: {},
@@ -77,13 +80,12 @@ export function newGedcomDatabase(
 
 export function parseGedcomDatabase(gedcomRecords: GedcomRecord[]) {
   const gedcomDatabase = newGedcomDatabase();
-  const headers: GedcomHeader[] = [];
   const trailers: GedcomTrailer[] = [];
 
   for (const gedcomRecord of gedcomRecords) {
     switch (gedcomRecord.tag) {
       case "HEAD":
-        headers.push(parseGedcomHeader(gedcomRecord));
+        gedcomDatabase.header = parseGedcomHeader(gedcomRecord);
         break;
       case "TRLR":
         trailers.push(parseGedcomTrailer(gedcomRecord));
