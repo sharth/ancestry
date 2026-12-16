@@ -68,7 +68,6 @@ export function serializeGedcomHeader(
   return newGedcomRecord({
     tag: "HEAD",
     children: filterTrivialGedcomRecords([
-      ...gedcomHeader.unknownRecords,
       newGedcomRecord({
         tag: "DATE",
         value: gedcomHeader.date,
@@ -76,6 +75,7 @@ export function serializeGedcomHeader(
           newGedcomRecord({ tag: "TIME", value: gedcomHeader.time }),
         ]),
       }),
+      ...gedcomHeader.unknownRecords,
     ]),
   });
 }

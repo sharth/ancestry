@@ -17,12 +17,12 @@ describe("GedcomHeader", () => {
   const gedcomRecords = parseGedcomRecords(
     [
       "0 HEAD",
+      "1 DATE 02 Dec 2026",
+      "2 TIME 13:51:33",
       "1 GEDC",
       "2 VERS 5.5.1",
       "1 SOUR getmyancestors",
       "2 VERS 1.2.0",
-      "1 DATE 02 Dec 2026",
-      "2 TIME 13:51:33",
       "0 TRLR",
     ].join("\n"),
   );
@@ -34,7 +34,7 @@ describe("GedcomHeader", () => {
       newGedcomHeader({
         date: "02 Dec 2026",
         time: "13:51:33",
-        unknownRecords: headRecord.children.slice(0, 2),
+        unknownRecords: headRecord.children.slice(1),
       }),
     );
     expect(serializeGedcomHeader(parseGedcomHeader(headRecord))).toEqual(
@@ -57,6 +57,7 @@ describe("GedcomHeader", () => {
       newGedcomRecord({
         tag: "HEAD",
         children: [
+          newGedcomRecord({ tag: "DATE", value: "2 JAN 2030" }),
           newGedcomRecord({
             tag: "GEDC",
             children: [newGedcomRecord({ tag: "VERS", value: "7.0.18" })],
@@ -65,7 +66,6 @@ describe("GedcomHeader", () => {
             tag: "SOUR",
             value: "https://github.com/sharth/ancestry",
           }),
-          newGedcomRecord({ tag: "DATE", value: "2 JAN 2030" }),
         ],
       }),
     );
