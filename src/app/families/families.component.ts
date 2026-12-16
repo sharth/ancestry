@@ -2,7 +2,10 @@ import { Component, computed, input, viewChild } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
-import { labelGedcomIndividual } from "../../gedcom/gedcomIndividual";
+import {
+  labelGedcomIndividual,
+  newGedcomIndividual,
+} from "../../gedcom/gedcomIndividual";
 import { GedcomEditorButtonComponent } from "../gedcom-editor-button/gedcom-editor-button.component";
 import { IndividualLinkComponent } from "../individual-link/individual-link.component";
 import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
@@ -26,8 +29,9 @@ export class FamiliesComponent implements ComponentWithUnsavedChanges {
   readonly vm = computed(() => {
     const ancestryDatabase = this.ancestryDatabase();
     const name = (xref: string) => {
-      const individual = ancestryDatabase.individuals[xref];
-      return individual ? labelGedcomIndividual(individual) : xref;
+      const individual =
+        ancestryDatabase.individuals[xref] ?? newGedcomIndividual({ xref });
+      return labelGedcomIndividual(individual);
     };
     return {
       families: Object.values(ancestryDatabase.families).sort(
