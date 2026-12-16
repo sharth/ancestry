@@ -70,6 +70,7 @@ describe("ValidationComponent", () => {
       "Unused multimedia": "0",
       "Bibliography without title": "0",
       "Tree ids": "0",
+      "More than one FamilySearch id": "0",
       "Outdated URLs": "0",
     });
   });
