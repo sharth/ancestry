@@ -45,7 +45,7 @@ import { UnusedMultimediaComponent } from "./validation/unused-multimedia.compon
 import { UnusedSourcesComponent } from "./validation/unused-sources.component";
 import { ValidationComponent } from "./validation/validation.component";
 
-export const routes: Routes = [
+const pageRoutes: Routes = [
   {
     path: "",
     component: IndexComponent,
@@ -64,14 +64,12 @@ export const routes: Routes = [
     component: IndividualsComponent,
     canActivate: [ancestryDatabaseGuard],
     resources: gedcomResources,
-    canDeactivate: [confirmUnsavedChangesGuard],
   },
   {
     path: "individual/:xref",
     component: IndividualComponent,
     canActivate: [ancestryDatabaseGuard],
     resources: gedcomResources,
-    canDeactivate: [confirmUnsavedChangesGuard],
     children: [
       { path: "", redirectTo: "facts", pathMatch: "full" },
       { path: "facts", component: IndividualFactsComponent },
@@ -85,14 +83,12 @@ export const routes: Routes = [
     component: FamiliesComponent,
     canActivate: [ancestryDatabaseGuard],
     resources: gedcomResources,
-    canDeactivate: [confirmUnsavedChangesGuard],
   },
   {
     path: "family/:xref",
     component: FamilyComponent,
     canActivate: [ancestryDatabaseGuard],
     resources: gedcomResources,
-    canDeactivate: [confirmUnsavedChangesGuard],
     children: [
       { path: "", redirectTo: "facts", pathMatch: "full" },
       { path: "facts", component: FamilyFactsComponent },
@@ -105,28 +101,24 @@ export const routes: Routes = [
     component: RepositoriesComponent,
     canActivate: [ancestryDatabaseGuard],
     resources: gedcomResources,
-    canDeactivate: [confirmUnsavedChangesGuard],
   },
   {
     path: "repository/:xref",
     component: RepositoryComponent,
     canActivate: [ancestryDatabaseGuard],
     resources: gedcomResources,
-    canDeactivate: [confirmUnsavedChangesGuard],
   },
   {
     path: "sources",
     component: SourcesComponent,
     canActivate: [ancestryDatabaseGuard],
     resources: gedcomResources,
-    canDeactivate: [confirmUnsavedChangesGuard],
   },
   {
     path: "source/:xref",
     component: SourceComponent,
     canActivate: [ancestryDatabaseGuard],
     resources: gedcomResources,
-    canDeactivate: [confirmUnsavedChangesGuard],
     children: [
       { path: "", redirectTo: "overview", pathMatch: "full" },
       { path: "overview", component: SourceOverviewComponent },
@@ -165,14 +157,12 @@ export const routes: Routes = [
     component: MultimediasComponent,
     canActivate: [ancestryDatabaseGuard],
     resources: gedcomResources,
-    canDeactivate: [confirmUnsavedChangesGuard],
   },
   {
     path: "multimedia/:xref",
     component: MultimediaComponent,
     canActivate: [ancestryDatabaseGuard],
     resources: gedcomResources,
-    canDeactivate: [confirmUnsavedChangesGuard],
   },
   {
     path: "validation",
@@ -184,39 +174,32 @@ export const routes: Routes = [
       {
         path: "source-warnings",
         component: SourceWarningsComponent,
-        canDeactivate: [confirmUnsavedChangesGuard],
       },
       {
         path: "sources-without-repositories",
         component: SourcesWithoutRepositoriesComponent,
-        canDeactivate: [confirmUnsavedChangesGuard],
       },
       {
         path: "duplicate-call-numbers",
         component: DuplicateCallNumbersComponent,
-        canDeactivate: [confirmUnsavedChangesGuard],
       },
       {
         path: "query-string-call-numbers",
         component: QueryStringCallNumbersComponent,
-        canDeactivate: [confirmUnsavedChangesGuard],
       },
       { path: "unused-sources", component: UnusedSourcesComponent },
       { path: "unused-multimedia", component: UnusedMultimediaComponent },
       {
         path: "bibliography-without-title",
         component: BibliographyWithoutTitleComponent,
-        canDeactivate: [confirmUnsavedChangesGuard],
       },
       {
         path: "duplicate-repositories",
         component: DuplicateRepositoriesComponent,
-        canDeactivate: [confirmUnsavedChangesGuard],
       },
       {
         path: "tree-ids",
         component: TreeIdsComponent,
-        canDeactivate: [confirmUnsavedChangesGuard],
       },
       {
         path: "multiple-familysearch-ids",
@@ -226,14 +209,22 @@ export const routes: Routes = [
       {
         path: "outdated-urls",
         component: OutdatedUrlsComponent,
-        canDeactivate: [confirmUnsavedChangesGuard],
       },
       {
         path: "duplicate-sources",
         component: DuplicateSourcesComponent,
-        canDeactivate: [confirmUnsavedChangesGuard],
       },
     ],
   },
   { path: "**", component: PageNotFoundComponent },
+];
+
+export const routes: Routes = [
+  {
+    // Every navigation activates one of these children, so the guard sees
+    // them all.
+    path: "",
+    canActivateChild: [confirmUnsavedChangesGuard],
+    children: pageRoutes,
+  },
 ];

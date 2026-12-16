@@ -1,5 +1,5 @@
 import { DestroyRef, inject, Injectable } from "@angular/core";
-import type { CanDeactivateFn } from "@angular/router";
+import type { CanActivateChildFn } from "@angular/router";
 
 /** Tracks whatever on the page holds unsaved edits, so leaving can ask first. */
 @Injectable({ providedIn: "root" })
@@ -18,6 +18,6 @@ export class UnsavedChangesService {
   }
 }
 
-export const confirmUnsavedChangesGuard: CanDeactivateFn<unknown> = () =>
+export const confirmUnsavedChangesGuard: CanActivateChildFn = () =>
   !inject(UnsavedChangesService).hasUnsavedChanges() ||
   confirm("You have unsaved changes. Leave without saving?");

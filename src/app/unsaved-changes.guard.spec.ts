@@ -16,18 +16,15 @@ import {
 } from "./unsaved-changes.guard";
 
 describe("confirmUnsavedChangesGuard", () => {
-  // The guard reads neither the component nor the router snapshots, so
-  // empty fakes stand in for them.
+  // The guard doesn't read the router snapshots, so empty fakes stand in.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
-  const currentRoute = {} as ActivatedRouteSnapshot;
+  const childRoute = {} as ActivatedRouteSnapshot;
   // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
-  const currentState = {} as RouterStateSnapshot;
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
-  const nextState = {} as RouterStateSnapshot;
+  const state = {} as RouterStateSnapshot;
 
   function runGuard() {
     return TestBed.runInInjectionContext(() =>
-      confirmUnsavedChangesGuard({}, currentRoute, currentState, nextState),
+      confirmUnsavedChangesGuard(childRoute, state),
     );
   }
 

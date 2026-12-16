@@ -60,7 +60,8 @@ describe("place route", () => {
   it("resolves every matched segment, lowercased, into a path array", async () => {
     await router.navigateByUrl("/place/United-States/Maryland/Cecil-County");
 
-    const route = router.routerState.snapshot.root.firstChild?.firstChild;
+    const route =
+      router.routerState.snapshot.root.firstChild?.firstChild?.firstChild;
     expect(route?.data["path"]).toEqual([
       "united-states",
       "maryland",
@@ -71,7 +72,8 @@ describe("place route", () => {
   it("matches with no further segments", async () => {
     await router.navigateByUrl("/place");
 
-    const route = router.routerState.snapshot.root.firstChild?.firstChild;
+    const route =
+      router.routerState.snapshot.root.firstChild?.firstChild?.firstChild;
     expect(route?.data["path"]).toEqual([]);
   });
 });
