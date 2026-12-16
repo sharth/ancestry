@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, viewChild } from "@angular/core";
+import { Component, computed, inject, input } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
 import {
@@ -8,7 +8,6 @@ import {
 import { serializeGedcomMultimedia } from "../../gedcom/gedcomMultimedia";
 import { GedcomDisplayComponent } from "../gedcom-display/gedcom-display.component";
 import { GedcomEditorButtonComponent } from "../gedcom-editor-button/gedcom-editor-button.component";
-import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 import { MultimediaCitationsComponent } from "./multimedia-citations.component";
 import { MultimediaPreviewComponent } from "./multimedia-preview.component";
 import { MultimediaSourcesComponent } from "./multimedia-sources.component";
@@ -26,17 +25,11 @@ import { MultimediaSourcesComponent } from "./multimedia-sources.component";
   templateUrl: "./multimedia.component.html",
   styleUrl: "./multimedia.component.css",
 })
-export class MultimediaComponent implements ComponentWithUnsavedChanges {
+export class MultimediaComponent {
   readonly ancestryService = inject(AncestryService);
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
   readonly xref = input.required<string>();
-
-  readonly gedcomEditorButton = viewChild(GedcomEditorButtonComponent);
-
-  hasUnsavedChanges(): boolean {
-    return this.gedcomEditorButton()?.hasUnsavedChanges() ?? false;
-  }
 
   readonly vm = computed(() => {
     const ancestryDatabase = this.ancestryDatabase();

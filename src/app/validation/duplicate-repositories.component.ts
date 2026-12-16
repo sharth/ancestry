@@ -1,4 +1,4 @@
-import { Component, computed, input, viewChild } from "@angular/core";
+import { Component, computed, input } from "@angular/core";
 import { RouterModule } from "@angular/router";
 import { produce } from "immer";
 
@@ -6,7 +6,6 @@ import type { GedcomResourceValue } from "../../database/ancestry.service";
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import type { GedcomRepository } from "../../gedcom/gedcomRepository";
 import type { TabInformation } from "../gedcom-editor/gedcom-editor-interface";
-import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 import { ValidationTableComponent } from "./validation-table.component";
 
 /** Repositories that share a name. The first in the file is the one kept;
@@ -93,11 +92,9 @@ function citingSourceXrefs(
   imports: [RouterModule, ValidationTableComponent],
   templateUrl: "./duplicate-repositories.component.html",
 })
-export class DuplicateRepositoriesComponent implements ComponentWithUnsavedChanges {
+export class DuplicateRepositoriesComponent {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
-
-  readonly table = viewChild(ValidationTableComponent);
 
   readonly rows = computed(() =>
     findDuplicateRepositories(this.ancestryDatabase()).map((group) => ({
@@ -113,8 +110,4 @@ export class DuplicateRepositoriesComponent implements ComponentWithUnsavedChang
       ] satisfies TabInformation[],
     })),
   );
-
-  hasUnsavedChanges(): boolean {
-    return this.table()?.hasUnsavedChanges() ?? false;
-  }
 }

@@ -1,10 +1,9 @@
-import { Component, computed, input, viewChild } from "@angular/core";
+import { Component, computed, input } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import type { TabInformation } from "../gedcom-editor/gedcom-editor-interface";
-import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 import { applyUrlSuggestions } from "./apply-url-suggestion.util";
 import { sourceValidators } from "./source-validators";
 import {
@@ -21,11 +20,9 @@ import {
   imports: [RouterModule, ValidationTableComponent],
   templateUrl: "./sources-without-repositories.component.html",
 })
-export class SourcesWithoutRepositoriesComponent implements ComponentWithUnsavedChanges {
+export class SourcesWithoutRepositoriesComponent {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
-
-  readonly table = viewChild(ValidationTableComponent);
 
   readonly rows = computed(
     () =>
@@ -54,10 +51,6 @@ export class SourcesWithoutRepositoriesComponent implements ComponentWithUnsaved
         };
       }) satisfies ValidationRow[],
   );
-
-  hasUnsavedChanges(): boolean {
-    return this.table()?.hasUnsavedChanges() ?? false;
-  }
 }
 
 export function findSourcesWithoutRepositories(gedcomDatabase: GedcomDatabase) {

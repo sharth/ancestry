@@ -20,7 +20,6 @@ import {
 import { GedcomDiffComponent } from "../gedcom-diff/gedcom-diff.component";
 import { GedcomEditorDialogComponent } from "../gedcom-editor-dialog/gedcom-editor-dialog.component";
 import type { TabInformation } from "../gedcom-editor/gedcom-editor-interface";
-import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 
 /** One finding in a validation tab, and the fix suggested for it, if any. */
 export interface ValidationRow {
@@ -56,9 +55,7 @@ const emptyDatabase = newGedcomDatabase();
   // under app-validation-table instead.
   encapsulation: ViewEncapsulation.None,
 })
-export class ValidationTableComponent<
-  Row extends ValidationRow,
-> implements ComponentWithUnsavedChanges {
+export class ValidationTableComponent<Row extends ValidationRow> {
   private readonly ancestryService = inject(AncestryService);
 
   readonly columns = input.required<string[]>();
@@ -112,10 +109,6 @@ export class ValidationTableComponent<
 
   // The row whose fix is open in the editor dialog, if any.
   readonly reviewing = signal<Row | undefined>(undefined);
-
-  hasUnsavedChanges(): boolean {
-    return this.editDialog().hasUnsavedChanges();
-  }
 
   // Opens the editor dialog with the fix already applied, so it can be
   // reviewed and edited further before saving.

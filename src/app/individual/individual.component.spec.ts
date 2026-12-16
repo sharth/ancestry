@@ -175,10 +175,6 @@ describe("IndividualComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("hasUnsavedChanges delegates to the edit dialog", () => {
-    expect(component.hasUnsavedChanges()).toBe(false);
-  });
-
   it("links the FamilySearch person", () => {
     const element = fixture.nativeElement as HTMLElement;
     const link = element.querySelector<HTMLAnchorElement>(
