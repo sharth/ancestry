@@ -195,6 +195,49 @@ describe("saving the GEDCOM editor from every entry point", () => {
     });
   }
 
+  // A new individual and a family start with no text field to type in.
+  const entryPointsWithTextFields = entryPoints.filter(
+    ({ route }) =>
+      !["/individuals", "/families", "/family/@F1@"].includes(route),
+  );
+  for (const { route, editLabel } of entryPointsWithTextFields) {
+    it(`asks before leaving with unsaved edits (${route})`, async () => {
+      const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+
+      await router.navigateByUrl(route);
+      const url = router.url;
+
+      const editButton = await screen.findByRole("button", {
+        name: editLabel,
+      });
+      editButton.click();
+
+      const dialog = await screen.findByRole<HTMLDialogElement>("dialog", {
+        hidden: true,
+      });
+      // Edit the first text field, the way typing into it would.
+      const textInput = await vi.waitFor(() => {
+        const input = dialog.querySelector<HTMLInputElement>(
+          "input:not([type]), input[type=text], textarea",
+        );
+        if (input === null) {
+          throw new Error("No text field yet");
+        }
+        return input;
+      });
+      textInput.value += "x";
+      textInput.dispatchEvent(new Event("input", { bubbles: true }));
+
+      expect(await router.navigateByUrl("/settings")).toBe(false);
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(router.url).toBe(url);
+
+      confirmSpy.mockReturnValue(true);
+      expect(await router.navigateByUrl("/settings")).toBe(true);
+      await TestBed.inject(ApplicationRef).whenStable();
+    });
+  }
+
   // The validation checks' editor dialogs are wired up differently from
   // the others (always present in the template, opened by a "review this
   // suggestion" button rather than an "Edit"/"Add" pencil button), so it
