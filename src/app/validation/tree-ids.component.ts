@@ -4,7 +4,7 @@ import { RouterModule } from "@angular/router";
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import {
-  individualLabel,
+  labelGedcomIndividual,
   type GedcomIndividual,
 } from "../../gedcom/gedcomIndividual";
 import { externalIdentifierLink } from "../../util/external-identifier-link";
@@ -50,7 +50,7 @@ export class TreeIdsComponent implements ComponentWithUnsavedChanges {
       this.individuals().map((individual) => ({
         key: individual.xref,
         individual,
-        name: individualLabel(individual),
+        name: labelGedcomIndividual(individual),
         ids: treeIdsToConvert(individual).map(
           (externalIdentifier) =>
             `${externalIdentifierLink(externalIdentifier)?.label ?? ""} ${externalIdentifier.id}`,

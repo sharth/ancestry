@@ -2,7 +2,7 @@ import { Component, computed, input, viewChild } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
-import { individualLabel } from "../../gedcom/gedcomIndividual";
+import { labelGedcomIndividual } from "../../gedcom/gedcomIndividual";
 import { GedcomEditorButtonComponent } from "../gedcom-editor-button/gedcom-editor-button.component";
 import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 
@@ -32,7 +32,7 @@ export class FamilyComponent implements ComponentWithUnsavedChanges {
 
     const name = (xref: string) => {
       const individual = ancestryDatabase.individuals[xref];
-      return individual ? individualLabel(individual) : xref;
+      return individual ? labelGedcomIndividual(individual) : xref;
     };
     const title =
       [family.husbandXref, family.wifeXref]

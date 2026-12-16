@@ -11,7 +11,7 @@ import * as d3 from "d3";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import {
-  individualLabel,
+  labelGedcomIndividual,
   type GedcomIndividual,
 } from "../../gedcom/gedcomIndividual";
 
@@ -52,7 +52,7 @@ export class IndividualSunburstComponent {
     return "#eeeeee";
   }
 
-  readonly individualLabel = individualLabel;
+  readonly labelGedcomIndividual = labelGedcomIndividual;
 
   readonly sunburstNodes = computed(() => {
     const ancestryDatabase = this.ancestryDatabase();

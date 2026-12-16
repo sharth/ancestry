@@ -5,7 +5,7 @@ import { newGedcomChangeDate } from "./gedcomChangeDate";
 import { newGedcomDate } from "./gedcomDate";
 import { newGedcomFact } from "./gedcomFact";
 import {
-  individualLabel,
+  labelGedcomIndividual,
   newGedcomIndividual,
   parseGedcomIndividual,
   serializeGedcomIndividual,
@@ -297,10 +297,10 @@ describe("gedcomIndividual", () => {
   });
 });
 
-describe("individualLabel", () => {
+describe("labelGedcomIndividual", () => {
   it("is the individual's first name", () => {
     expect(
-      individualLabel(
+      labelGedcomIndividual(
         newGedcomIndividual({
           xref: "@I1@",
           names: [
@@ -313,7 +313,9 @@ describe("individualLabel", () => {
   });
 
   it("falls back to the xref when there is no name", () => {
-    expect(individualLabel(newGedcomIndividual({ xref: "@I1@" }))).toBe("@I1@");
+    expect(labelGedcomIndividual(newGedcomIndividual({ xref: "@I1@" }))).toBe(
+      "@I1@",
+    );
   });
 });
 
