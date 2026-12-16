@@ -58,7 +58,7 @@
             text-overflow: ellipsis;
           "
         >
-          {{ fullname(individual()) }}
+          {{ labelGedcomIndividual(individual()) }}
         </div>
       </foreignObject>
       @for (
@@ -100,7 +100,7 @@
                 text-overflow: ellipsis;
               "
             >
-              {{ fullname(node.individual) }}
+              {{ labelGedcomIndividual(node.individual) }}
             </div>
           </foreignObject>
         </a>

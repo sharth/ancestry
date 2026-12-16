@@ -98,6 +98,14 @@ export function fullname(gedcomIndividual: GedcomIndividual): string {
   return nameToString(gedcomName);
 }
 
+/** How the app shows an individual on their own: their first name in full,
+ * or their xref if they have none. Never empty. */
+export function labelGedcomIndividual(
+  gedcomIndividual: GedcomIndividual,
+): string {
+  return fullname(gedcomIndividual) || gedcomIndividual.xref;
+}
+
 export function surname(gedcomIndividual: GedcomIndividual): string {
   const gedcomName = gedcomIndividual.names.at(0);
   return gedcomName?.surname ?? "";

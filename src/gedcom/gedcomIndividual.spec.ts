@@ -5,6 +5,7 @@ import { newGedcomChangeDate } from "./gedcomChangeDate";
 import { newGedcomDate } from "./gedcomDate";
 import { newGedcomFact } from "./gedcomFact";
 import {
+  labelGedcomIndividual,
   newGedcomIndividual,
   parseGedcomIndividual,
   serializeGedcomIndividual,
@@ -293,6 +294,28 @@ describe("gedcomIndividual", () => {
       "1 DEAT",
       "2 DATE 1950",
     ]);
+  });
+});
+
+describe("labelGedcomIndividual", () => {
+  it("is the individual's first name", () => {
+    expect(
+      labelGedcomIndividual(
+        newGedcomIndividual({
+          xref: "@I1@",
+          names: [
+            newGedcomName({ givenName: "John", surname: "Doe" }),
+            newGedcomName({ givenName: "Johnny" }),
+          ],
+        }),
+      ),
+    ).toBe("John Doe");
+  });
+
+  it("falls back to the xref when there is no name", () => {
+    expect(labelGedcomIndividual(newGedcomIndividual({ xref: "@I1@" }))).toBe(
+      "@I1@",
+    );
   });
 });
 

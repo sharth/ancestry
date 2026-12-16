@@ -10,7 +10,10 @@ import { RouterLink } from "@angular/router";
 import * as d3 from "d3";
 
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
-import { fullname, type GedcomIndividual } from "../../gedcom/gedcomIndividual";
+import {
+  labelGedcomIndividual,
+  type GedcomIndividual,
+} from "../../gedcom/gedcomIndividual";
 
 interface SunburstNode {
   individual: GedcomIndividual;
@@ -49,7 +52,7 @@ export class IndividualSunburstComponent {
     return "#eeeeee";
   }
 
-  readonly fullname = fullname;
+  readonly labelGedcomIndividual = labelGedcomIndividual;
 
   readonly sunburstNodes = computed(() => {
     const ancestryDatabase = this.ancestryDatabase();
