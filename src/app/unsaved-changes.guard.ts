@@ -1,8 +1,8 @@
-import { DestroyRef, inject, Injectable } from "@angular/core";
+import { DestroyRef, inject, Service } from "@angular/core";
 import type { CanActivateChildFn } from "@angular/router";
 
 /** Tracks whatever on the page holds unsaved edits, so leaving can ask first. */
-@Injectable({ providedIn: "root" })
+@Service()
 export class UnsavedChangesService {
   private readonly checks = new Set<() => boolean>();
 
