@@ -150,7 +150,10 @@ export const routes: Routes = [
                 component: DuplicateRepositoriesComponent,
               },
               { path: "tree-ids", component: TreeIdsComponent },
-              { path: "multiple-familysearch-ids", component: MultipleFamilySearchIdsComponent },
+              {
+                path: "multiple-familysearch-ids",
+                component: MultipleFamilySearchIdsComponent,
+              },
               { path: "outdated-urls", component: OutdatedUrlsComponent },
               {
                 path: "duplicate-sources",
