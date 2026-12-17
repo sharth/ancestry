@@ -47,177 +47,116 @@ import { ValidationComponent } from "./validation/validation.component";
 
 export const routes: Routes = [
   {
-    // Every navigation activates one of these children, so the guard sees
+    // Every navigation activates a child of this route, so the guard sees
     // them all.
     path: "",
     canActivateChild: [confirmUnsavedChangesGuard],
     children: [
-      {
-        path: "",
-        component: IndexComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-      },
       { path: "settings", component: SettingsComponent },
       {
-        path: "search",
-        component: SearchComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-      },
-      {
-        path: "individuals",
-        component: IndividualsComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-      },
-      {
-        path: "individual/:xref",
-        component: IndividualComponent,
+        // The pages that show the loaded file.
+        path: "",
         canActivate: [ancestryDatabaseGuard],
         resources: gedcomResources,
         children: [
-          { path: "", redirectTo: "facts", pathMatch: "full" },
-          { path: "facts", component: IndividualFactsComponent },
-          { path: "ancestors", component: IndividualAncestorsComponent },
-          { path: "sources", component: IndividualSourcesComponent },
-          { path: "gedcom", component: IndividualGedcomComponent },
-        ],
-      },
-      {
-        path: "families",
-        component: FamiliesComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-      },
-      {
-        path: "family/:xref",
-        component: FamilyComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-        children: [
-          { path: "", redirectTo: "facts", pathMatch: "full" },
-          { path: "facts", component: FamilyFactsComponent },
-          { path: "sources", component: FamilySourcesComponent },
-          { path: "gedcom", component: FamilyGedcomComponent },
-        ],
-      },
-      {
-        path: "repositories",
-        component: RepositoriesComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-      },
-      {
-        path: "repository/:xref",
-        component: RepositoryComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-      },
-      {
-        path: "sources",
-        component: SourcesComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-      },
-      {
-        path: "source/:xref",
-        component: SourceComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-        children: [
-          { path: "", redirectTo: "overview", pathMatch: "full" },
-          { path: "overview", component: SourceOverviewComponent },
-          { path: "citations", component: SourceCitationsComponent },
-          { path: "gedcom", component: SourceGedcomComponent },
-        ],
-      },
-      {
-        path: "places",
-        component: PlacesComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-      },
-      {
-        // Matches any number of remaining segments under `place/`, so a region
-        // at any depth of the place hierarchy (e.g. "united-states/maryland")
-        // gets its own URL.
-        path: "place",
-        children: [
+          { path: "", component: IndexComponent },
+          { path: "search", component: SearchComponent },
+          { path: "individuals", component: IndividualsComponent },
           {
-            matcher: (segments) => ({ consumed: segments }),
-            component: PlaceComponent,
-            canActivate: [ancestryDatabaseGuard],
-            resources: gedcomResources,
-            resolve: {
-              // The matched `place/...` segments as plain, lowercased strings,
-              // e.g. ["united-states", "maryland"].
-              path: (route: ActivatedRouteSnapshot) =>
-                route.url.map((segment) => segment.path.toLowerCase()),
-            },
+            path: "individual/:xref",
+            component: IndividualComponent,
+            children: [
+              { path: "", redirectTo: "facts", pathMatch: "full" },
+              { path: "facts", component: IndividualFactsComponent },
+              { path: "ancestors", component: IndividualAncestorsComponent },
+              { path: "sources", component: IndividualSourcesComponent },
+              { path: "gedcom", component: IndividualGedcomComponent },
+            ],
           },
-        ],
-      },
-      {
-        path: "multimedias",
-        component: MultimediasComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-      },
-      {
-        path: "multimedia/:xref",
-        component: MultimediaComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-      },
-      {
-        path: "validation",
-        component: ValidationComponent,
-        canActivate: [ancestryDatabaseGuard],
-        resources: gedcomResources,
-        children: [
-          { path: "", redirectTo: "source-warnings", pathMatch: "full" },
+          { path: "families", component: FamiliesComponent },
           {
-            path: "source-warnings",
-            component: SourceWarningsComponent,
+            path: "family/:xref",
+            component: FamilyComponent,
+            children: [
+              { path: "", redirectTo: "facts", pathMatch: "full" },
+              { path: "facts", component: FamilyFactsComponent },
+              { path: "sources", component: FamilySourcesComponent },
+              { path: "gedcom", component: FamilyGedcomComponent },
+            ],
           },
+          { path: "repositories", component: RepositoriesComponent },
+          { path: "repository/:xref", component: RepositoryComponent },
+          { path: "sources", component: SourcesComponent },
           {
-            path: "sources-without-repositories",
-            component: SourcesWithoutRepositoriesComponent,
+            path: "source/:xref",
+            component: SourceComponent,
+            children: [
+              { path: "", redirectTo: "overview", pathMatch: "full" },
+              { path: "overview", component: SourceOverviewComponent },
+              { path: "citations", component: SourceCitationsComponent },
+              { path: "gedcom", component: SourceGedcomComponent },
+            ],
           },
+          { path: "places", component: PlacesComponent },
           {
-            path: "duplicate-call-numbers",
-            component: DuplicateCallNumbersComponent,
+            // Matches any number of remaining segments under `place/`, so a region
+            // at any depth of the place hierarchy (e.g. "united-states/maryland")
+            // gets its own URL.
+            path: "place",
+            children: [
+              {
+                matcher: (segments) => ({ consumed: segments }),
+                component: PlaceComponent,
+                resolve: {
+                  // The matched `place/...` segments as plain, lowercased strings,
+                  // e.g. ["united-states", "maryland"].
+                  path: (route: ActivatedRouteSnapshot) =>
+                    route.url.map((segment) => segment.path.toLowerCase()),
+                },
+              },
+            ],
           },
+          { path: "multimedias", component: MultimediasComponent },
+          { path: "multimedia/:xref", component: MultimediaComponent },
           {
-            path: "query-string-call-numbers",
-            component: QueryStringCallNumbersComponent,
-          },
-          { path: "unused-sources", component: UnusedSourcesComponent },
-          { path: "unused-multimedia", component: UnusedMultimediaComponent },
-          {
-            path: "bibliography-without-title",
-            component: BibliographyWithoutTitleComponent,
-          },
-          {
-            path: "duplicate-repositories",
-            component: DuplicateRepositoriesComponent,
-          },
-          {
-            path: "tree-ids",
-            component: TreeIdsComponent,
-          },
-          {
-            path: "multiple-familysearch-ids",
-            component: MultipleFamilySearchIdsComponent,
-          },
-          {
-            path: "outdated-urls",
-            component: OutdatedUrlsComponent,
-          },
-          {
-            path: "duplicate-sources",
-            component: DuplicateSourcesComponent,
+            path: "validation",
+            component: ValidationComponent,
+            children: [
+              { path: "", redirectTo: "source-warnings", pathMatch: "full" },
+              { path: "source-warnings", component: SourceWarningsComponent },
+              {
+                path: "sources-without-repositories",
+                component: SourcesWithoutRepositoriesComponent,
+              },
+              {
+                path: "duplicate-call-numbers",
+                component: DuplicateCallNumbersComponent,
+              },
+              {
+                path: "query-string-call-numbers",
+                component: QueryStringCallNumbersComponent,
+              },
+              { path: "unused-sources", component: UnusedSourcesComponent },
+              {
+                path: "unused-multimedia",
+                component: UnusedMultimediaComponent,
+              },
+              {
+                path: "bibliography-without-title",
+                component: BibliographyWithoutTitleComponent,
+              },
+              {
+                path: "duplicate-repositories",
+                component: DuplicateRepositoriesComponent,
+              },
+              { path: "tree-ids", component: TreeIdsComponent },
+              { path: "multiple-familysearch-ids", component: MultipleFamilySearchIdsComponent },
+              { path: "outdated-urls", component: OutdatedUrlsComponent },
+              {
+                path: "duplicate-sources",
+                component: DuplicateSourcesComponent,
+              },
+            ],
           },
         ],
       },

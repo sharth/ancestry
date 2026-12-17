@@ -61,7 +61,8 @@ describe("place route", () => {
     await router.navigateByUrl("/place/United-States/Maryland/Cecil-County");
 
     const route =
-      router.routerState.snapshot.root.firstChild?.firstChild?.firstChild;
+      router.routerState.snapshot.root.firstChild?.firstChild?.firstChild
+        ?.firstChild;
     expect(route?.data["path"]).toEqual([
       "united-states",
       "maryland",
@@ -73,7 +74,8 @@ describe("place route", () => {
     await router.navigateByUrl("/place");
 
     const route =
-      router.routerState.snapshot.root.firstChild?.firstChild?.firstChild;
+      router.routerState.snapshot.root.firstChild?.firstChild?.firstChild
+        ?.firstChild;
     expect(route?.data["path"]).toEqual([]);
   });
 });
@@ -88,6 +90,25 @@ class OutletStubComponent {}
 describe("data routes", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("send every data page to /settings until a file is loaded", async () => {
+    await render(OutletStubComponent, {
+      providers: [
+        provideRouter(
+          routes,
+          withComponentInputBinding(),
+          withRouterResources(),
+        ),
+      ],
+      waitForStableOnRender: true,
+    });
+    const router = TestBed.inject(Router);
+
+    for (const url of ["/", "/individuals", "/source/@S1@", "/validation"]) {
+      await router.navigateByUrl(url);
+      expect(router.url).toBe("/settings");
+    }
   });
 
   // Pages get the database through the route's resources, which the router
