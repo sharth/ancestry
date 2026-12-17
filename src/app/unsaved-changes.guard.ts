@@ -18,6 +18,9 @@ export class UnsavedChangesService {
   }
 }
 
-export const confirmUnsavedChangesGuard: CanActivateChildFn = () =>
-  !inject(UnsavedChangesService).hasUnsavedChanges() ||
-  confirm("You have unsaved changes. Leave without saving?");
+export const confirmUnsavedChangesGuard: CanActivateChildFn = () => {
+  if (!inject(UnsavedChangesService).hasUnsavedChanges()) {
+    return true;
+  }
+  return confirm("You have unsaved changes. Leave without saving?");
+};
