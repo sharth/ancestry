@@ -1,0 +1,56 @@
+@if (rows().length === 0) {
+  <p>No individual has more than one FamilySearch id.</p>
+} @else {
+  <p>
+    These individuals have more than one FamilySearch id, in their EXIDs or
+    _FSFTID. Open the editor and keep only the right one.
+  </p>
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th scope="col">Individual</th>
+          <th scope="col">FamilySearch ids</th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.xref) {
+          <tr>
+            <td>
+              <a [routerLink]="['/individual', row.xref]">{{ row.name }}</a>
+            </td>
+            <td>
+              <ul class="list-unstyled mb-0">
+                @for (id of row.ids; track id.id) {
+                  <li>
+                    <a
+                      [href]="id.url"
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      >{{ id.id }}</a
+                    >
+                  </li>
+                }
+              </ul>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary"
+                (click)="openEditor(row.xref)"
+              >
+                Open editor
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<app-gedcom-editor-dialog
+  [tabs]="editing() ? [{ type: 'INDI', xref: editing() }] : []"
+  [ancestryDatabase]="ancestryDatabase()"
+/>

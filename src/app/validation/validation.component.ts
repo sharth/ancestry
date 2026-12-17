@@ -6,6 +6,7 @@ import { bibliographyForMissingTitle } from "./apply-bibliography-title-suggesti
 import { findDuplicateCallNumbers } from "./duplicate-call-numbers.component";
 import { findDuplicateRepositories } from "./duplicate-repositories.component";
 import { findDuplicateSources } from "./duplicate-sources.component";
+import { findMultipleFamilySearchIds } from "./multiple-familysearch-ids.component";
 import { findOutdatedUrls } from "./outdated-urls.component";
 import { findQueryStringCallNumbers } from "./query-string-call-numbers.component";
 import { findSourceWarnings } from "./source-warnings.component";
@@ -29,6 +30,10 @@ const tabs = [
   { id: "unused-multimedia", label: "Unused multimedia" },
   { id: "bibliography-without-title", label: "Bibliography without title" },
   { id: "tree-ids", label: "Tree ids" },
+  {
+    id: "multiple-familysearch-ids",
+    label: "More than one FamilySearch id",
+  },
   { id: "outdated-urls", label: "Outdated URLs" },
 ] as const;
 
@@ -65,6 +70,7 @@ export class ValidationComponent {
         (source) => bibliographyForMissingTitle(source) !== undefined,
       ).length,
       "tree-ids": findTreeIdsToConvert(database).length,
+      "multiple-familysearch-ids": findMultipleFamilySearchIds(database).length,
       "outdated-urls": findOutdatedUrls(database).length,
       "duplicate-sources": findDuplicateSources(database).length,
     };
