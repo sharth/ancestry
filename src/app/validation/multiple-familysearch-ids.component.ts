@@ -13,7 +13,6 @@ import {
 } from "../../util/external-identifier-link";
 import { familySearchPersonIds } from "../../util/familysearch-person-ids";
 import { GedcomEditorDialogComponent } from "../gedcom-editor-dialog/gedcom-editor-dialog.component";
-import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 
 /** The individuals with more than one FamilySearch id, across their
  * FamilySearch EXIDs and `_FSFTID`s. */
@@ -34,7 +33,7 @@ export function findMultipleFamilySearchIds(
   imports: [GedcomEditorDialogComponent, RouterModule],
   templateUrl: "./multiple-familysearch-ids.component.html",
 })
-export class MultipleFamilySearchIdsComponent implements ComponentWithUnsavedChanges {
+export class MultipleFamilySearchIdsComponent {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
 
@@ -60,9 +59,5 @@ export class MultipleFamilySearchIdsComponent implements ComponentWithUnsavedCha
   async openEditor(xref: string) {
     this.editing.set(xref);
     await this.editDialog().showModal();
-  }
-
-  hasUnsavedChanges(): boolean {
-    return this.editDialog().hasUnsavedChanges();
   }
 }

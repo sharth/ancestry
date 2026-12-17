@@ -1,11 +1,10 @@
-import { Component, computed, input, viewChild } from "@angular/core";
+import { Component, computed, input } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import type { GedcomSource } from "../../gedcom/gedcomSource";
 import type { TabInformation } from "../gedcom-editor/gedcom-editor-interface";
-import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 import { applyMergeRepositoryLinksSuggestion } from "./apply-merge-repository-links-suggestion.util";
 import { applyUrlSuggestions } from "./apply-url-suggestion.util";
 import {
@@ -67,11 +66,9 @@ export function findSourceWarnings(database: GedcomDatabase): SourceWarning[] {
   imports: [RouterModule, ValidationTableComponent],
   templateUrl: "./source-warnings.component.html",
 })
-export class SourceWarningsComponent implements ComponentWithUnsavedChanges {
+export class SourceWarningsComponent {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
-
-  readonly table = viewChild(ValidationTableComponent);
 
   readonly rows = computed(
     () =>
@@ -81,10 +78,6 @@ export class SourceWarningsComponent implements ComponentWithUnsavedChanges {
         ...this.fix(warning),
       })) satisfies ValidationRow[],
   );
-
-  hasUnsavedChanges(): boolean {
-    return this.table()?.hasUnsavedChanges() ?? false;
-  }
 
   private fix(warning: SourceWarning): Omit<ValidationRow, "key"> {
     const sourceTab: TabInformation = {

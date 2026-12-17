@@ -11,6 +11,7 @@ import { AncestryService } from "../../database/ancestry.service";
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import type { TabInformation } from "../gedcom-editor/gedcom-editor-interface";
 import { GedcomEditorComponent } from "../gedcom-editor/gedcom-editor.component";
+import { UnsavedChangesService } from "../unsaved-changes.guard";
 
 @Component({
   selector: "app-gedcom-editor-dialog",
@@ -31,6 +32,10 @@ export class GedcomEditorDialogComponent {
   readonly editDialog =
     viewChild.required<ElementRef<HTMLDialogElement>>("editDialog");
   readonly gedcomEditor = viewChild(GedcomEditorComponent);
+
+  constructor() {
+    inject(UnsavedChangesService).register(() => this.hasUnsavedChanges());
+  }
 
   async showModal() {
     // Settings only ever requests read access; upgrade to write access now

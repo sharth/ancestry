@@ -1,8 +1,7 @@
-import { Component, computed, input, viewChild } from "@angular/core";
+import { Component, computed, input } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
-import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 import {
   applyBibliographyTitleSuggestion,
   bibliographyForMissingTitle,
@@ -17,11 +16,9 @@ import { ValidationTableComponent } from "./validation-table.component";
   imports: [RouterModule, ValidationTableComponent],
   templateUrl: "./bibliography-without-title.component.html",
 })
-export class BibliographyWithoutTitleComponent implements ComponentWithUnsavedChanges {
+export class BibliographyWithoutTitleComponent {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
-
-  readonly table = viewChild(ValidationTableComponent);
 
   readonly rows = computed(() =>
     Object.values(this.ancestryDatabase().sources).flatMap((source) => {
@@ -41,8 +38,4 @@ export class BibliographyWithoutTitleComponent implements ComponentWithUnsavedCh
       ];
     }),
   );
-
-  hasUnsavedChanges(): boolean {
-    return this.table()?.hasUnsavedChanges() ?? false;
-  }
 }

@@ -1,4 +1,4 @@
-import { Component, computed, input, viewChild } from "@angular/core";
+import { Component, computed, input } from "@angular/core";
 import { RouterModule } from "@angular/router";
 import { produce } from "immer";
 
@@ -6,7 +6,6 @@ import type { GedcomResourceValue } from "../../database/ancestry.service";
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import type { GedcomSource } from "../../gedcom/gedcomSource";
 import { RepositoryCallNumberComponent } from "../repository-call-number/repository-call-number.component";
-import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 import {
   applyMergeDuplicateSources,
   mergeConflicts,
@@ -78,11 +77,9 @@ export function mergeDuplicateCallNumber(
   ],
   templateUrl: "./duplicate-call-numbers.component.html",
 })
-export class DuplicateCallNumbersComponent implements ComponentWithUnsavedChanges {
+export class DuplicateCallNumbersComponent {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
-
-  readonly table = viewChild(ValidationTableComponent);
 
   readonly rows = computed(() =>
     findDuplicateCallNumbers(this.ancestryDatabase()).map((duplicate) => {
@@ -101,10 +98,6 @@ export class DuplicateCallNumbersComponent implements ComponentWithUnsavedChange
       };
     }),
   );
-
-  hasUnsavedChanges(): boolean {
-    return this.table()?.hasUnsavedChanges() ?? false;
-  }
 }
 
 export function findDuplicateCallNumbers(

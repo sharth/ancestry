@@ -192,9 +192,4 @@ describe("ValidationTableComponent", () => {
       }
     }
   });
-
-  it("hasUnsavedChanges delegates to the editor dialog", async () => {
-    const { table } = await setup();
-    expect(table.hasUnsavedChanges()).toBe(false);
-  });
 });

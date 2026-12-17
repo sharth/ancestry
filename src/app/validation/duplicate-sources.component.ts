@@ -1,9 +1,8 @@
-import { Component, computed, input, viewChild } from "@angular/core";
+import { Component, computed, input } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
-import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 import {
   applyMergeDuplicateSources,
   mergeConflicts,
@@ -38,11 +37,9 @@ export function findDuplicateSources(
   imports: [RouterModule, ValidationTableComponent],
   templateUrl: "./duplicate-sources.component.html",
 })
-export class DuplicateSourcesComponent implements ComponentWithUnsavedChanges {
+export class DuplicateSourcesComponent {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
-
-  readonly table = viewChild(ValidationTableComponent);
 
   readonly rows = computed(() =>
     findDuplicateSources(this.ancestryDatabase()).map((group) => ({
@@ -56,8 +53,4 @@ export class DuplicateSourcesComponent implements ComponentWithUnsavedChanges {
       editorTabs: [{ type: "SOUR" as const, xref: group.kept.xref }],
     })),
   );
-
-  hasUnsavedChanges(): boolean {
-    return this.table()?.hasUnsavedChanges() ?? false;
-  }
 }

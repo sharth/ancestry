@@ -1,14 +1,26 @@
-import type { CanDeactivateFn } from "@angular/router";
+import { DestroyRef, inject, Service } from "@angular/core";
+import type { CanActivateChildFn } from "@angular/router";
 
-export interface ComponentWithUnsavedChanges {
-  hasUnsavedChanges(): boolean;
+/** Tracks whatever on the page holds unsaved edits, so leaving can ask first. */
+@Service()
+export class UnsavedChangesService {
+  private readonly checks = new Set<() => boolean>();
+
+  hasUnsavedChanges(): boolean {
+    return [...this.checks].some((check) => check());
+  }
+
+  /** Must be called in an injection context: `check` is unregistered when
+   * the caller is destroyed. */
+  register(check: () => boolean) {
+    this.checks.add(check);
+    inject(DestroyRef).onDestroy(() => this.checks.delete(check));
+  }
 }
 
-export const confirmUnsavedChangesGuard: CanDeactivateFn<
-  ComponentWithUnsavedChanges
-> = (component) => {
-  if (!component.hasUnsavedChanges()) {
-    return true;
+export const confirmUnsavedChangesGuard: CanActivateChildFn = () => {
+  if (inject(UnsavedChangesService).hasUnsavedChanges()) {
+    return confirm("You have unsaved changes. Leave without saving?");
   }
-  return confirm("You have unsaved changes. Leave without saving?");
+  return true;
 };

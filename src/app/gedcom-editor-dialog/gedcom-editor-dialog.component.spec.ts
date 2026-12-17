@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AncestryService } from "../../database/ancestry.service";
 import { newGedcomDatabase } from "../../gedcom/gedcomDatabase";
 import type { GedcomEditorComponent } from "../gedcom-editor/gedcom-editor.component";
+import { UnsavedChangesService } from "../unsaved-changes.guard";
 import { GedcomEditorDialogComponent } from "./gedcom-editor-dialog.component";
 
 describe("GedcomEditorDialogComponent", () => {
@@ -80,6 +81,16 @@ describe("GedcomEditorDialogComponent", () => {
       setDialogOpen(true);
 
       expect(component.hasUnsavedChanges()).toBe(true);
+    });
+
+    it("reports unsaved changes to UnsavedChangesService", () => {
+      const unsavedChanges = TestBed.inject(UnsavedChangesService);
+      stubGedcomEditor(true);
+      setDialogOpen(false);
+      expect(unsavedChanges.hasUnsavedChanges()).toBe(false);
+
+      setDialogOpen(true);
+      expect(unsavedChanges.hasUnsavedChanges()).toBe(true);
     });
   });
 

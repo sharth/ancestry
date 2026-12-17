@@ -1,11 +1,10 @@
-import { Component, computed, input, viewChild } from "@angular/core";
+import { Component, computed, input } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
 import type { GedcomDatabase } from "../../gedcom/gedcomDatabase";
 import type { GedcomSource } from "../../gedcom/gedcomSource";
 import { RepositoryCallNumberComponent } from "../repository-call-number/repository-call-number.component";
-import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 import {
   applyOutdatedUrlSuggestion,
   outdatedUrlsToUpdate,
@@ -34,11 +33,9 @@ export function findOutdatedUrls(database: GedcomDatabase): GedcomSource[] {
   ],
   templateUrl: "./outdated-urls.component.html",
 })
-export class OutdatedUrlsComponent implements ComponentWithUnsavedChanges {
+export class OutdatedUrlsComponent {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
-
-  readonly table = viewChild(ValidationTableComponent);
 
   readonly rows = computed(
     () =>
@@ -66,8 +63,4 @@ export class OutdatedUrlsComponent implements ComponentWithUnsavedChanges {
         .filter((row) => row.fixedDatabase !== undefined)
         .map((row) => row.source.xref),
     );
-
-  hasUnsavedChanges(): boolean {
-    return this.table()?.hasUnsavedChanges() ?? false;
-  }
 }

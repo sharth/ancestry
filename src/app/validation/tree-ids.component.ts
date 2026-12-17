@@ -1,4 +1,4 @@
-import { Component, computed, input, viewChild } from "@angular/core";
+import { Component, computed, input } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
 import type { GedcomResourceValue } from "../../database/ancestry.service";
@@ -8,7 +8,6 @@ import {
   type GedcomIndividual,
 } from "../../gedcom/gedcomIndividual";
 import { externalIdentifierLink } from "../../util/external-identifier-link";
-import type { ComponentWithUnsavedChanges } from "../unsaved-changes.guard";
 import {
   applyTreeIdSuggestion,
   treeIdsToConvert,
@@ -35,11 +34,9 @@ export function findTreeIdsToConvert(
   imports: [RouterModule, ValidationTableComponent],
   templateUrl: "./tree-ids.component.html",
 })
-export class TreeIdsComponent implements ComponentWithUnsavedChanges {
+export class TreeIdsComponent {
   readonly gedcom = input.required<GedcomResourceValue>();
   readonly ancestryDatabase = computed(() => this.gedcom().gedcomDatabase);
-
-  readonly table = viewChild(ValidationTableComponent);
 
   readonly individuals = computed(() =>
     findTreeIdsToConvert(this.ancestryDatabase()),
@@ -67,8 +64,4 @@ export class TreeIdsComponent implements ComponentWithUnsavedChanges {
       this.ancestryDatabase(),
       this.individuals().map((individual) => individual.xref),
     );
-
-  hasUnsavedChanges(): boolean {
-    return this.table()?.hasUnsavedChanges() ?? false;
-  }
 }
