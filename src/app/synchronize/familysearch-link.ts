@@ -36,8 +36,14 @@ export type RelativeMatch = { relation: Relation } &
         personId: string;
       }
     // Has a FamilySearch id in my tree, but FamilySearch doesn't have that
-    // person as this relative.
-    | { status: "linkedElsewhere"; localXref: string; personIds: string[] }
+    // person as this relative. `replacement` is the FamilySearch relative
+    // they look like, whose id would link them instead.
+    | {
+        status: "linkedElsewhere";
+        localXref: string;
+        personIds: string[];
+        replacement?: { remoteXref: string; personId: string };
+      }
     // On FamilySearch only. `localXref` is set when someone in my tree has
     // their id, but isn't this relative there.
     | {
@@ -203,6 +209,7 @@ function matchRelatives(
   const matches: RelativeMatch[] = [];
   const remoteLeft = new Set(remoteRelatives);
   const localWithoutIds: GedcomIndividual[] = [];
+  const linkedElsewhere: GedcomIndividual[] = [];
 
   // Relatives with a FamilySearch id in my tree are matched by that id.
   for (const localRelative of localRelatives) {
@@ -215,12 +222,7 @@ function matchRelatives(
       familySearchPersonIds(candidate).some((id) => personIds.includes(id)),
     );
     if (remoteRelative === undefined) {
-      matches.push({
-        relation,
-        status: "linkedElsewhere",
-        localXref: localRelative.xref,
-        personIds,
-      });
+      linkedElsewhere.push(localRelative);
       continue;
     }
     remoteLeft.delete(remoteRelative);
@@ -233,34 +235,48 @@ function matchRelatives(
     });
   }
 
-  // A FamilySearch relative whose id someone else in my tree already has
-  // can't be suggested for another person.
+  // The rest are paired by name and sex: a relative with no id gets a
+  // suggested one, and a relative whose id FamilySearch doesn't have here
+  // gets the id that would replace it. A FamilySearch relative whose id
+  // someone else in my tree already has can't be paired with another person.
   const pairable = [...remoteLeft].filter(
     (remoteRelative) =>
       !familySearchPersonIds(remoteRelative).some((id) => localById.has(id)),
   );
-  const paired = pairRelatives(localWithoutIds, pairable);
-  for (const [localRelative, remoteRelative] of paired) {
-    const personId = familySearchPersonIds(remoteRelative)[0];
-    if (personId === undefined) continue;
-    remoteLeft.delete(remoteRelative);
+  const paired = new Map(
+    pairRelatives([...localWithoutIds, ...linkedElsewhere], pairable).flatMap(
+      ([localRelative, remoteRelative]) => {
+        const personId = familySearchPersonIds(remoteRelative)[0];
+        if (personId === undefined) return [];
+        remoteLeft.delete(remoteRelative);
+        return [
+          [localRelative, { remoteXref: remoteRelative.xref, personId }],
+        ] as const;
+      },
+    ),
+  );
+
+  for (const localRelative of linkedElsewhere) {
     matches.push({
       relation,
-      status: "suggested",
+      status: "linkedElsewhere",
       localXref: localRelative.xref,
-      remoteXref: remoteRelative.xref,
-      personId,
+      personIds: familySearchPersonIds(localRelative),
+      replacement: paired.get(localRelative),
     });
   }
-
-  const pairedLocal = new Set(paired.map(([localRelative]) => localRelative));
   for (const localRelative of localWithoutIds) {
-    if (pairedLocal.has(localRelative)) continue;
-    matches.push({
-      relation,
-      status: "onlyInMyTree",
-      localXref: localRelative.xref,
-    });
+    const remote = paired.get(localRelative);
+    matches.push(
+      remote === undefined
+        ? { relation, status: "onlyInMyTree", localXref: localRelative.xref }
+        : {
+            relation,
+            status: "suggested",
+            localXref: localRelative.xref,
+            ...remote,
+          },
+    );
   }
   for (const remoteRelative of remoteLeft) {
     const personId = familySearchPersonIds(remoteRelative)[0];
@@ -328,5 +344,30 @@ export function applyLinkSuggestions(
         }),
       );
     }
+  });
+}
+
+/** Replaces a person's FamilySearch ids (EXIDs and `_FSFTID`s) with one
+ * FamilySearch EXID. Pure: returns a new database. */
+export function replaceFamilySearchId(
+  database: GedcomDatabase,
+  localXref: string,
+  personId: string,
+): GedcomDatabase {
+  return produce(database, (draft) => {
+    const individual = draft.individuals[localXref];
+    if (individual === undefined) return;
+    individual.externalIdentifiers = individual.externalIdentifiers.filter(
+      (exid) => exid.type !== familySearchPersonIdType,
+    );
+    individual.unknownRecords = individual.unknownRecords.filter(
+      (record) => record.tag !== "_FSFTID",
+    );
+    individual.externalIdentifiers.push(
+      newGedcomExternalIdentifier({
+        id: personId,
+        type: familySearchPersonIdType,
+      }),
+    );
   });
 }
