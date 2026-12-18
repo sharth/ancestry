@@ -64,9 +64,37 @@ export interface FamilySearchLinks {
   notInDownload: { localXref: string; personId: string }[];
 }
 
-// The person's relatives of one kind, found through their families:
-// parents are the husband and wife of each family they are a child in;
-// spouses and children come from each family they are a parent in.
+// The xrefs of the person's relatives of one kind, found through their
+// families: parents are the husband and wife of each family they are a child
+// in; spouses and children come from each family they are a parent in.
+function relativeXrefsOf(
+  database: GedcomDatabase,
+  individual: GedcomIndividual,
+  relation: Relation,
+): string[] {
+  switch (relation) {
+    case "parent":
+      return individual.childOfFamilyXrefs.flatMap((familyXref) => {
+        const family = database.families[familyXref];
+        return family ? [family.husbandXref, family.wifeXref] : [];
+      });
+    case "spouse":
+      return individual.parentOfFamilyXrefs.flatMap((familyXref) => {
+        const family = database.families[familyXref];
+        return family
+          ? [family.husbandXref, family.wifeXref].filter(
+              (spouseXref) => spouseXref !== individual.xref,
+            )
+          : [];
+      });
+    case "child":
+      return individual.parentOfFamilyXrefs.flatMap(
+        (familyXref) => database.families[familyXref]?.childXrefs ?? [],
+      );
+  }
+}
+
+// The person's relatives of one kind, as individuals.
 function relativesOf(
   database: GedcomDatabase,
   xref: string,
@@ -74,21 +102,7 @@ function relativesOf(
 ): GedcomIndividual[] {
   const individual = database.individuals[xref];
   if (individual === undefined) return [];
-  const xrefs =
-    relation === "parent"
-      ? individual.childOfFamilyXrefs.flatMap((familyXref) => {
-          const family = database.families[familyXref];
-          return family ? [family.husbandXref, family.wifeXref] : [];
-        })
-      : individual.parentOfFamilyXrefs.flatMap((familyXref) => {
-          const family = database.families[familyXref];
-          if (family === undefined) return [];
-          return relation === "child"
-            ? family.childXrefs
-            : [family.husbandXref, family.wifeXref].filter(
-                (spouseXref) => spouseXref !== xref,
-              );
-        });
+  const xrefs = relativeXrefsOf(database, individual, relation);
   // Someone can turn up twice (the same parents in two FAMC families), and
   // an xref can be empty (a family with no wife) or point at no one, so
   // drop repeats and keep only the xrefs that name an individual.
