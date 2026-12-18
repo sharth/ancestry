@@ -109,23 +109,37 @@
                     } @else if (relative.localIds.length > 0) {
                       <span class="text-danger"
                         >Not their {{ relative.relation.toLowerCase() }} on
-                        FamilySearch: my tree has
+                        FamilySearch. My tree has
                         @for (id of relative.localIds; track id.personId) {
                           <a
                             [href]="id.url"
                             target="_blank"
                             rel="noopener noreferrer nofollow"
-                            >{{ id.personId }}</a
+                            >{{
+                              id.name
+                                ? id.name + " (" + id.personId + ")"
+                                : id.personId
+                            }}</a
                           >
-                        }
+                        }.
                       </span>
+                      @if (relative.replacement; as person) {
+                        FamilySearch has
+                        <a
+                          [href]="person.url"
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          >{{ person.name }} ({{ person.personId }})</a
+                        >
+                        as their {{ relative.relation.toLowerCase() }}.
+                      }
                     } @else {
                       <span class="text-body-secondary"
                         >Not in the download</span
                       >
                     }
                   </td>
-                  <td>
+                  <td class="text-nowrap">
                     @switch (relative.match.status) {
                       @case ("linked") {
                         <span class="text-success"
@@ -154,6 +168,36 @@
                                 review(
                                   relative.local.xref,
                                   relative.remote.personId
+                                )
+                              "
+                            >
+                              Open editor
+                            </button>
+                          </div>
+                        }
+                      }
+                      @case ("linkedElsewhere") {
+                        @if (relative.local && relative.replacement) {
+                          <div class="btn-group btn-group-sm">
+                            <button
+                              type="button"
+                              class="btn btn-outline-success"
+                              (click)="
+                                replaceExid(
+                                  relative.local.xref,
+                                  relative.replacement.personId
+                                )
+                              "
+                            >
+                              Replace EXID
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-outline-primary"
+                              (click)="
+                                reviewReplacement(
+                                  relative.local.xref,
+                                  relative.replacement.personId
                                 )
                               "
                             >

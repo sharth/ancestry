@@ -22,6 +22,7 @@ import {
   externalIdentifierLink,
   familySearchPersonIdType,
 } from "../../util/external-identifier-link";
+import { familySearchPersonIds } from "../../util/familysearch-person-ids";
 import { GedcomEditorDialogComponent } from "../gedcom-editor-dialog/gedcom-editor-dialog.component";
 import type { TabInformation } from "../gedcom-editor/gedcom-editor-interface";
 import {
@@ -32,6 +33,7 @@ import { compareFamilySearchPerson } from "./familysearch-compare";
 import {
   applyLinkSuggestions,
   linkFamilySearchPeople,
+  replaceFamilySearchId,
   type Relation,
   type RelativeMatch,
 } from "./familysearch-link";
@@ -128,6 +130,13 @@ export class SynchronizeComponent {
       personId,
       url: familySearchUrl(personId),
     });
+    const remoteById = new Map(
+      Object.values(remote.individuals).flatMap((individual) =>
+        familySearchPersonIds(individual).map(
+          (personId) => [personId, individual.xref] as const,
+        ),
+      ),
+    );
     const relative = (match: RelativeMatch) => {
       const localIndividual =
         "localXref" in match && match.localXref !== undefined
@@ -151,13 +160,29 @@ export class SynchronizeComponent {
           "remoteXref" in match
             ? remotePerson(match.remoteXref, match.personId)
             : undefined,
+        // For a relative whose FamilySearch id is someone else there: who
+        // that id is in the download, if anyone, and who it should be.
         localIds:
           match.status === "linkedElsewhere"
-            ? match.personIds.map((personId) => ({
-                personId,
-                url: familySearchUrl(personId),
-              }))
+            ? match.personIds.map((personId) => {
+                const remoteXref = remoteById.get(personId);
+                return {
+                  personId,
+                  name:
+                    remoteXref === undefined
+                      ? undefined
+                      : labelGedcomIndividualByXref(remote, remoteXref),
+                  url: familySearchUrl(personId),
+                };
+              })
             : [],
+        replacement:
+          match.status === "linkedElsewhere" && match.replacement
+            ? remotePerson(
+                match.replacement.remoteXref,
+                match.replacement.personId,
+              )
+            : undefined,
       };
     };
 
@@ -218,6 +243,26 @@ export class SynchronizeComponent {
       tabs: [{ type: "INDI", xref: localXref }],
     });
     await this.editDialog().showModal();
+  }
+
+  // Opens the editor on the relative with their FamilySearch id already
+  // replaced, to check before saving.
+  async reviewReplacement(localXref: string, personId: string) {
+    this.reviewing.set({
+      database: replaceFamilySearchId(
+        this.ancestryDatabase(),
+        localXref,
+        personId,
+      ),
+      tabs: [{ type: "INDI", xref: localXref }],
+    });
+    await this.editDialog().showModal();
+  }
+
+  async replaceExid(localXref: string, personId: string) {
+    await this.save(
+      replaceFamilySearchId(this.ancestryDatabase(), localXref, personId),
+    );
   }
 
   async addExid(localXref: string, personId: string) {
