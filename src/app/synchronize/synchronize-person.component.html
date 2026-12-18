@@ -1,0 +1,89 @@
+<p><a routerLink="/synchronize">Synchronize</a></p>
+
+@if (familySearch.isLoading()) {
+  <p>Reading the FamilySearch file…</p>
+} @else if (person() === undefined) {
+  <p>
+    No FamilySearch file is loaded. Choose one on the
+    <a routerLink="/synchronize">Synchronize</a> page.
+  </p>
+} @else if (person(); as person) {
+  <h1>
+    <a [routerLink]="['/individual', xref()]">{{ person.localName }}</a>
+  </h1>
+  <p>
+    Linked to
+    <a [href]="person.url" target="_blank" rel="noopener noreferrer nofollow"
+      >{{ person.remoteName }} ({{ person.personId }})</a
+    >
+    on FamilySearch.
+    {{ person.differences }}
+    {{ person.differences === 1 ? "difference" : "differences" }}.
+  </p>
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th scope="col"></th>
+          <th scope="col">In my tree</th>
+          <th scope="col">On FamilySearch</th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of person.rows; track $index) {
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            <td>
+              @if (row.local; as side) {
+                @if (side.sourceXref) {
+                  <a [routerLink]="['/source', side.sourceXref]">{{
+                    side.text
+                  }}</a>
+                } @else {
+                  {{ side.text }}
+                }
+              }
+            </td>
+            <td>
+              @if (row.remote; as side) {
+                @if (side.url) {
+                  <a
+                    [href]="side.url"
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    >{{ side.text }}</a
+                  >
+                } @else {
+                  {{ side.text }}
+                }
+              }
+            </td>
+            <td>
+              @switch (row.status) {
+                @case ("same") {
+                  <span class="text-success"
+                    ><i class="bi-check-lg"></i> {{ statusWords.same }}</span
+                  >
+                }
+                @case ("different") {
+                  <span class="text-danger">{{ statusWords.different }}</span>
+                }
+                @default {
+                  <span class="text-body-secondary">{{
+                    statusWords[row.status]
+                  }}</span>
+                }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p>
+    This person isn't linked to anyone in the FamilySearch download. Back to
+    <a routerLink="/synchronize">Synchronize</a>.
+  </p>
+}
