@@ -28,6 +28,7 @@ import {
   findMultipleFamilySearchIds,
   MultipleFamilySearchIdsComponent,
 } from "../validation/multiple-familysearch-ids.component";
+import { compareFamilySearchPerson } from "./familysearch-compare";
 import {
   applyLinkSuggestions,
   linkFamilySearchPeople,
@@ -171,7 +172,29 @@ export class SynchronizeComponent {
       }))
       .sort((a, b) => a.local.name.localeCompare(b.local.name));
 
+    const linkedPeople = links.linked
+      .map((person) => {
+        const localIndividual = local.individuals[person.localXref];
+        const remoteIndividual = remote.individuals[person.remoteXref];
+        const differences =
+          localIndividual === undefined || remoteIndividual === undefined
+            ? 0
+            : compareFamilySearchPerson(
+                local,
+                localIndividual,
+                remote,
+                remoteIndividual,
+              ).filter((row) => row.status !== "same").length;
+        return {
+          local: localPerson(person.localXref),
+          remote: remotePerson(person.remoteXref, person.personId),
+          differences,
+        };
+      })
+      .sort((a, b) => a.local.name.localeCompare(b.local.name));
+
     return {
+      linkedPeople,
       linkedCount: links.linked.length,
       completeCount: links.linked.length - cards.length,
       cards,

@@ -113,7 +113,7 @@ function relativesOf(
 
 // Text reduced for comparing names: accents removed ("é" to "e"), lower
 // case, and punctuation and runs of spaces turned into single spaces.
-function simplify(text: string): string {
+export function simplify(text: string): string {
   return text
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")

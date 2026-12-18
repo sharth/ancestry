@@ -180,6 +180,51 @@
       </div>
     }
   }
+  @if (people.linkedPeople.length > 0) {
+    <h2 class="h4 mt-4">Linked People ({{ people.linkedPeople.length }})</h2>
+    <p>
+      Each person's names, sex, facts and sources, compared with FamilySearch.
+    </p>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th scope="col">In my tree</th>
+            <th scope="col">On FamilySearch</th>
+            <th scope="col">Differences</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (person of people.linkedPeople; track person.local.xref) {
+            <tr>
+              <td>
+                <a [routerLink]="['/individual', person.local.xref]">{{
+                  person.local.name
+                }}</a>
+              </td>
+              <td>
+                <a
+                  [href]="person.remote.url"
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  >{{ person.remote.name }} ({{ person.remote.personId }})</a
+                >
+              </td>
+              <td>{{ person.differences }}</td>
+              <td>
+                <a
+                  class="btn btn-sm btn-outline-primary"
+                  [routerLink]="['/synchronize', person.local.xref]"
+                  >Compare</a
+                >
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
   @if (people.notInDownload.length > 0) {
     <h2 class="h4 mt-4">
       Not in This Download ({{ people.notInDownload.length }})
