@@ -37,13 +37,22 @@ interface DatabaseState {
   rootIndividualXref?: string;
 }
 
+// A file downloaded from another tree, such as FamilySearch, to synchronize
+// with. Kept here in the browser only, never written to the GEDCOM file.
+interface SyncFileState {
+  provider: string;
+  fileHandle: FileSystemFileHandle;
+}
+
 class DexieDatabase extends Dexie {
   metadata!: Dexie.Table<DatabaseState, number>;
+  syncFiles!: Dexie.Table<SyncFileState, string>;
 
   constructor() {
     super("AncestryDatabase");
-    this.version(6).stores({
+    this.version(7).stores({
       metadata: "++id",
+      syncFiles: "provider",
     });
   }
 }

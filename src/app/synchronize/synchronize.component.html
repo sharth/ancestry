@@ -1,0 +1,223 @@
+<h1>Synchronize</h1>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item">
+    <span class="nav-link active" aria-current="page">FamilySearch</span>
+  </li>
+</ul>
+
+<div class="card mb-3">
+  <div class="card-body">
+    @if (familySearch.isLoading()) {
+      <p>Reading the FamilySearch file…</p>
+    } @else if (familySearch.error()) {
+      <p class="text-danger">
+        The FamilySearch file couldn't be read. The browser may need your
+        permission again.
+      </p>
+      <button class="btn btn-outline-primary me-2" (click)="grantAccess()">
+        Grant Access
+      </button>
+    } @else if (familySearch.value(); as tree) {
+      <p>
+        {{ tree.fileName }}, downloaded
+        {{ tree.gedcomDatabase.header.date || "on an unknown date" }}.
+      </p>
+    } @else {
+      <p>
+        Choose a GEDCOM file downloaded from FamilySearch with getmyancestors,
+        e.g. <code>getmyancestors -o familysearch.ged</code>. People already
+        linked by a FamilySearch EXID are the starting point: their parents,
+        spouses and children are matched up on both sides, and so on outward.
+        Nothing changes until you submit a suggested EXID.
+      </p>
+    }
+    <button class="btn btn-outline-primary" (click)="chooseFamilySearchFile()">
+      Choose FamilySearch File
+    </button>
+  </div>
+</div>
+
+@if (multipleIdsCount() > 0) {
+  <h2 class="h4">More Than One FamilySearch Id</h2>
+  <app-multiple-familysearch-ids [gedcom]="gedcom()" />
+}
+
+@if (people(); as people) {
+  <p>
+    Linked by FamilySearch EXID: {{ people.linkedCount }}
+    {{ people.linkedCount === 1 ? "person" : "people" }}.
+    {{ people.completeCount }}
+    {{ people.completeCount === 1 ? "has" : "have" }} every parent, spouse and
+    child linked too.
+  </p>
+
+  <h2 class="h4 mt-4">Missing Family Members ({{ people.cards.length }})</h2>
+  @if (people.cards.length === 0) {
+    <p>
+      Everyone linked has their whole family linked. Add a FamilySearch EXID to
+      someone else, in the individual editor's External Trees section, to start
+      from them.
+    </p>
+  } @else {
+    @for (card of people.cards; track card.local.xref) {
+      <div class="card mb-3">
+        <div class="card-header">
+          <a [routerLink]="['/individual', card.local.xref]">{{
+            card.local.name
+          }}</a>
+          is linked to
+          <a
+            [href]="card.remote.url"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            >{{ card.remote.name }} ({{ card.remote.personId }})</a
+          >
+          on FamilySearch, but their families differ.
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped mb-0">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col">In my tree</th>
+                <th scope="col">On FamilySearch</th>
+                <th scope="col"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (relative of card.relatives; track $index) {
+                <tr>
+                  <th scope="row">{{ relative.relation }}</th>
+                  <td>
+                    @if (relative.local; as person) {
+                      <a [routerLink]="['/individual', person.xref]">{{
+                        person.name
+                      }}</a>
+                    } @else {
+                      <span class="text-body-secondary">Not in my tree</span>
+                    }
+                  </td>
+                  <td>
+                    @if (relative.remote; as person) {
+                      <a
+                        [href]="person.url"
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        >{{ person.name }} ({{ person.personId }})</a
+                      >
+                    } @else if (relative.localIds.length > 0) {
+                      <span class="text-danger"
+                        >Not their {{ relative.relation.toLowerCase() }} on
+                        FamilySearch: my tree has
+                        @for (id of relative.localIds; track id.personId) {
+                          <a
+                            [href]="id.url"
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                            >{{ id.personId }}</a
+                          >
+                        }
+                      </span>
+                    } @else {
+                      <span class="text-body-secondary"
+                        >Not in the download</span
+                      >
+                    }
+                  </td>
+                  <td>
+                    @switch (relative.match.status) {
+                      @case ("linked") {
+                        <span class="text-success"
+                          ><i class="bi-check-lg"></i> Linked</span
+                        >
+                      }
+                      @case ("suggested") {
+                        @if (relative.local && relative.remote) {
+                          <div class="btn-group btn-group-sm">
+                            <button
+                              type="button"
+                              class="btn btn-outline-success"
+                              (click)="
+                                addExid(
+                                  relative.local.xref,
+                                  relative.remote.personId
+                                )
+                              "
+                            >
+                              Add EXID
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-outline-primary"
+                              (click)="
+                                review(
+                                  relative.local.xref,
+                                  relative.remote.personId
+                                )
+                              "
+                            >
+                              Open editor
+                            </button>
+                          </div>
+                        }
+                      }
+                      @case ("onlyOnFamilySearch") {
+                        @if (relative.local) {
+                          <span class="text-body-secondary"
+                            >In my tree, but not as their
+                            {{ relative.relation.toLowerCase() }}</span
+                          >
+                        }
+                      }
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+  @if (people.notInDownload.length > 0) {
+    <h2 class="h4 mt-4">
+      Not in This Download ({{ people.notInDownload.length }})
+    </h2>
+    <p>These people have a FamilySearch EXID, but aren't in the download.</p>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th scope="col">In my tree</th>
+            <th scope="col">FamilySearch</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (person of people.notInDownload; track person.personId) {
+            <tr>
+              <td>
+                <a [routerLink]="['/individual', person.xref]">{{
+                  person.name
+                }}</a>
+              </td>
+              <td>
+                <a
+                  [href]="person.url"
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  >{{ person.personId }}</a
+                >
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
+
+<app-gedcom-editor-dialog
+  [tabs]="reviewing()?.tabs ?? []"
+  [ancestryDatabase]="reviewing()?.database ?? ancestryDatabase()"
+/>
