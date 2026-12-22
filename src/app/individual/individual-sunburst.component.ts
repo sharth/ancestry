@@ -135,6 +135,7 @@ export class IndividualSunburstComponent {
     return nodes;
   });
 
+  // oxlint-disable-next-line no-unused-private-class-members -- kept alive for the effect
   private readonly zoomEffect = effect((onCleanup) => {
     const svgEl = this.svgElement().nativeElement;
     const gEl = this.zoomGroup().nativeElement;

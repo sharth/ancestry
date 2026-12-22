@@ -361,7 +361,7 @@ function moveRecord(
   const record = from[records][xref];
   if (record === undefined) return;
   to[records][xref] = record;
-  // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+  // oxlint-disable-next-line @typescript-eslint/no-dynamic-delete
   delete from[records][xref];
 }
 

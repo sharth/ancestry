@@ -79,7 +79,7 @@ export function parseGedcomRecords(text: string): GedcomRecord[] {
       ladder = [record];
       records.push(record);
     } else if (level <= ladder.length) {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       const parent = ladder[level - 1]!;
       if (record.tag == "CONC") {
         parent.value += record.value;
