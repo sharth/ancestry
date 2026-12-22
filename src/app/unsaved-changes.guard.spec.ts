@@ -17,9 +17,9 @@ import {
 
 describe("confirmUnsavedChangesGuard", () => {
   // The guard doesn't read the router snapshots, so empty fakes stand in.
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
+  // oxlint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
   const childRoute = {} as ActivatedRouteSnapshot;
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
+  // oxlint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
   const state = {} as RouterStateSnapshot;
 
   function runGuard() {
@@ -37,7 +37,7 @@ describe("confirmUnsavedChangesGuard", () => {
     );
     // createEnvironmentInjector() hands back an EnvironmentInjector it built
     // itself, which this rule can't see.
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
+    // oxlint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
     runInInjectionContext(injector, () => {
       TestBed.inject(UnsavedChangesService).register(check);
     });

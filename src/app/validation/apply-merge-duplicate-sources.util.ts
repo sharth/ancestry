@@ -81,7 +81,7 @@ export function applyMergeDuplicateSources(
       if (kept === undefined) continue;
       for (const duplicate of group.duplicates) {
         mergeSourceInto(kept, duplicate);
-        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+        // oxlint-disable-next-line @typescript-eslint/no-dynamic-delete
         delete draft.sources[duplicate.xref];
       }
     }

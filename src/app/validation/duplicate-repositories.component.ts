@@ -46,7 +46,7 @@ export function mergeDuplicateRepositories(
   ]);
   return produce(database, (draft) => {
     for (const duplicate of duplicates) {
-      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+      // oxlint-disable-next-line @typescript-eslint/no-dynamic-delete
       delete draft.repositories[duplicate.xref];
     }
     for (const source of Object.values(draft.sources)) {

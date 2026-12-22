@@ -83,7 +83,7 @@ describe("SettingsComponent", () => {
   // Polyfill window.showOpenFilePicker
   aroundEach(async (runTest) => {
     const original = window.showOpenFilePicker;
-    // eslint-disable-next-line @typescript-eslint/require-await
+    // oxlint-disable-next-line @typescript-eslint/require-await
     window.showOpenFilePicker = async () => [gedcomFileHandle];
     await runTest();
     window.showOpenFilePicker = original;

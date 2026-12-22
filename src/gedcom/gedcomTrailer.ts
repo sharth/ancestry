@@ -16,7 +16,7 @@ export function parseGedcomTrailer(gedcomRecord: GedcomRecord): GedcomTrailer {
 }
 
 export function serializeGedcomTrailer(
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
   gedcomTrailer: GedcomTrailer,
 ): GedcomRecord {
   return newGedcomRecord({ tag: "TRLR" });

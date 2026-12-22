@@ -9,7 +9,7 @@ npm start              # ng serve (development config), dev server with HMR
 npm run build           # ng build (production)
 npm run watch           # ng build --watch (development config)
 npm test                # ng test --no-watch --no-progress (vitest, runs in a real browser)
-npm run lint             # eslint --fix src
+npm run lint             # oxlint --fix src && eslint --fix src
 ```
 
 Requires Node `^22.22.3 || ^24.15.0 || >=26.0.0` (see `@angular/core`'s `engines` field) — a slightly older
@@ -18,6 +18,11 @@ Node 22.x will fail with a version-check error before the CLI does anything.
 `npm start`, `npm run build` and `npm test` first run `npm ls --depth=0`, which fails if `node_modules` no
 longer matches `package.json` (e.g. after pulling a dependency bump). Run `npm ci` when that happens; stale
 packages otherwise produce confusing failures in code that relies on the newer version.
+
+Linting is split: oxlint (`.oxlintrc.json`, type-aware via `oxlint-tsgolint`, with `angular-eslint` and
+`testing-library` loaded as JS plugins) checks all TypeScript, and ESLint (`eslint.config.js`) only checks
+Angular templates (`.html` files and inline `template:` strings), which oxlint can't parse yet. Silence a
+TypeScript rule with `// oxlint-disable-next-line <rule>`.
 
 ### Running a single test / filtering
 

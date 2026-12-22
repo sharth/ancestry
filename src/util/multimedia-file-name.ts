@@ -24,7 +24,7 @@ export function multimediaFileName(
 export function sanitizeFileName(fileName: string): string {
   return (
     fileName
-      // eslint-disable-next-line no-control-regex
+      // oxlint-disable-next-line no-control-regex
       .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "")
       .replace(/\s+/g, " ")
       .trim()
