@@ -101,8 +101,8 @@ describe("SynchronizeComponent", () => {
       await screen.findByText("familysearch.ged, downloaded 02 Dec 2026."),
     ).toBeTruthy();
     expect(screen.getByText("Missing Family Members (1)")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "John Doe" })).toBeTruthy();
-    expect(screen.getByText("John Doe (KWCB-QS1)")).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: "John Doe" })).toHaveLength(2);
+    expect(screen.getAllByText("John Doe (KWCB-QS1)")).toHaveLength(2);
     expect(screen.getByText("Father")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Robert Doe" })).toBeTruthy();
     expect(screen.getByText("Robert Doe (L1AB-CDE)")).toBeTruthy();
@@ -111,6 +111,37 @@ describe("SynchronizeComponent", () => {
     expect(screen.getByText("Mother")).toBeTruthy();
     expect(screen.getByText("Not in my tree")).toBeTruthy();
     expect(screen.getByText("Mary Roe (M2CD-EFG)")).toBeTruthy();
+
+    expect(screen.getByText("Linked People (1)")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Compare" }).getAttribute("href"),
+    ).toBe("/synchronize/@I1@");
+  });
+
+  it("offers to replace a relative's id that FamilySearch doesn't have there", async () => {
+    await renderPage(
+      LOCAL_GEDCOM.replace(
+        "1 FAMS @F1@",
+        [
+          "1 FAMS @F1@",
+          "1 EXID ZZZZ-111",
+          "2 TYPE https://gedcom.io/exid-type/FamilySearch-PersonId",
+        ].join("\n"),
+      ),
+    );
+    await TestBed.inject(SynchronizeService).setFamilySearchFile(
+      await writeOpfsFile("familysearch.ged", FAMILYSEARCH_GEDCOM),
+    );
+
+    expect(
+      await screen.findByText(/Not their father on FamilySearch/),
+    ).toBeTruthy();
+    // In the family table, and in the "Not in This Download" table.
+    expect(screen.getAllByRole("link", { name: "ZZZZ-111" })).toHaveLength(2);
+    expect(
+      screen.getByRole("link", { name: "Robert Doe (L1AB-CDE)" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Replace EXID" })).toBeTruthy();
   });
 
   it("asks to keep one id for people with more than one", async () => {

@@ -109,23 +109,37 @@
                     } @else if (relative.localIds.length > 0) {
                       <span class="text-danger"
                         >Not their {{ relative.relation.toLowerCase() }} on
-                        FamilySearch: my tree has
+                        FamilySearch. My tree has
                         @for (id of relative.localIds; track id.personId) {
                           <a
                             [href]="id.url"
                             target="_blank"
                             rel="noopener noreferrer nofollow"
-                            >{{ id.personId }}</a
+                            >{{
+                              id.name
+                                ? id.name + " (" + id.personId + ")"
+                                : id.personId
+                            }}</a
                           >
-                        }
+                        }.
                       </span>
+                      @if (relative.replacement; as person) {
+                        FamilySearch has
+                        <a
+                          [href]="person.url"
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          >{{ person.name }} ({{ person.personId }})</a
+                        >
+                        as their {{ relative.relation.toLowerCase() }}.
+                      }
                     } @else {
                       <span class="text-body-secondary"
                         >Not in the download</span
                       >
                     }
                   </td>
-                  <td>
+                  <td class="text-nowrap">
                     @switch (relative.match.status) {
                       @case ("linked") {
                         <span class="text-success"
@@ -162,6 +176,36 @@
                           </div>
                         }
                       }
+                      @case ("linkedElsewhere") {
+                        @if (relative.local && relative.replacement) {
+                          <div class="btn-group btn-group-sm">
+                            <button
+                              type="button"
+                              class="btn btn-outline-success"
+                              (click)="
+                                replaceExid(
+                                  relative.local.xref,
+                                  relative.replacement.personId
+                                )
+                              "
+                            >
+                              Replace EXID
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-outline-primary"
+                              (click)="
+                                reviewReplacement(
+                                  relative.local.xref,
+                                  relative.replacement.personId
+                                )
+                              "
+                            >
+                              Open editor
+                            </button>
+                          </div>
+                        }
+                      }
                       @case ("onlyOnFamilySearch") {
                         @if (relative.local) {
                           <span class="text-body-secondary"
@@ -179,6 +223,51 @@
         </div>
       </div>
     }
+  }
+  @if (people.linkedPeople.length > 0) {
+    <h2 class="h4 mt-4">Linked People ({{ people.linkedPeople.length }})</h2>
+    <p>
+      Each person's names, sex, facts and sources, compared with FamilySearch.
+    </p>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th scope="col">In my tree</th>
+            <th scope="col">On FamilySearch</th>
+            <th scope="col">Differences</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (person of people.linkedPeople; track person.local.xref) {
+            <tr>
+              <td>
+                <a [routerLink]="['/individual', person.local.xref]">{{
+                  person.local.name
+                }}</a>
+              </td>
+              <td>
+                <a
+                  [href]="person.remote.url"
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  >{{ person.remote.name }} ({{ person.remote.personId }})</a
+                >
+              </td>
+              <td>{{ person.differences }}</td>
+              <td>
+                <a
+                  class="btn btn-sm btn-outline-primary"
+                  [routerLink]="['/synchronize', person.local.xref]"
+                  >Compare</a
+                >
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
   @if (people.notInDownload.length > 0) {
     <h2 class="h4 mt-4">

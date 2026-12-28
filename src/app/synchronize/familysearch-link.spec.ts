@@ -7,11 +7,12 @@ import {
   type GedcomDatabase,
 } from "../../gedcom/gedcomDatabase";
 import { newGedcomExternalIdentifier } from "../../gedcom/gedcomExternalIdentifier";
-import { parseGedcomRecords } from "../../gedcom/gedcomRecord";
+import { newGedcomRecord, parseGedcomRecords } from "../../gedcom/gedcomRecord";
 import { familySearchPersonIdType } from "../../util/external-identifier-link";
 import {
   applyLinkSuggestions,
   linkFamilySearchPeople,
+  replaceFamilySearchId,
   type FamilySearchLinks,
 } from "./familysearch-link";
 
@@ -189,7 +190,7 @@ describe("linkFamilySearchPeople", () => {
     ]);
   });
 
-  it("flags a relative linked to someone FamilySearch doesn't have there", () => {
+  it("suggests replacing a relative's id that FamilySearch doesn't have there", () => {
     const links = linkFamilySearchPeople(
       withExid(local, "@I3@", "QQQQ-000"),
       remote,
@@ -202,14 +203,9 @@ describe("linkFamilySearchPeople", () => {
       status: "linkedElsewhere",
       localXref: "@I3@",
       personIds: ["QQQQ-000"],
+      replacement: { remoteXref: "@I3@", personId: "CCCC-333" },
     });
-    expect(byStatus("onlyOnFamilySearch")).toEqual({
-      relation: "parent",
-      status: "onlyOnFamilySearch",
-      remoteXref: "@I3@",
-      personId: "CCCC-333",
-      localXref: undefined,
-    });
+    expect(byStatus("onlyOnFamilySearch")).toBeUndefined();
   });
 
   it("leaves out people with more than one FamilySearch id", () => {
@@ -244,8 +240,8 @@ describe("linkFamilySearchPeople", () => {
       [
         "@I1@",
         [
-          ["parent", "suggested", "@I3@", "CCCC-333"],
           ["parent", "onlyInMyTree", "@I2@", ""],
+          ["parent", "suggested", "@I3@", "CCCC-333"],
         ],
       ],
     ]);
@@ -266,5 +262,23 @@ describe("applyLinkSuggestions", () => {
       },
     ]);
     expect(local.individuals["@I2@"]?.externalIdentifiers).toEqual([]);
+  });
+});
+
+describe("replaceFamilySearchId", () => {
+  it("swaps every FamilySearch id for the new one", () => {
+    const withOldIds = produce(withExid(local, "@I3@", "QQQQ-000"), (draft) => {
+      draft.individuals["@I3@"]?.unknownRecords.push(
+        newGedcomRecord({ tag: "_FSFTID", value: "QQQQ-000" }),
+      );
+    });
+    const updated = replaceFamilySearchId(withOldIds, "@I3@", "CCCC-333");
+    expect(updated.individuals["@I3@"]?.externalIdentifiers).toEqual([
+      {
+        id: "CCCC-333",
+        type: "https://gedcom.io/exid-type/FamilySearch-PersonId",
+      },
+    ]);
+    expect(updated.individuals["@I3@"]?.unknownRecords).toEqual([]);
   });
 });

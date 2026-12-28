@@ -30,6 +30,7 @@ import { SourceGedcomComponent } from "./source/source-gedcom.component";
 import { SourceOverviewComponent } from "./source/source-overview.component";
 import { SourceComponent } from "./source/source.component";
 import { SourcesComponent } from "./sources/sources.component";
+import { SynchronizePersonComponent } from "./synchronize/synchronize-person.component";
 import { SynchronizeComponent } from "./synchronize/synchronize.component";
 import { confirmUnsavedChangesGuard } from "./unsaved-changes.guard";
 import { BibliographyWithoutTitleComponent } from "./validation/bibliography-without-title.component";
@@ -163,6 +164,10 @@ export const routes: Routes = [
             ],
           },
           { path: "synchronize", component: SynchronizeComponent },
+          {
+            path: "synchronize/:xref",
+            component: SynchronizePersonComponent,
+          },
         ],
       },
       { path: "**", component: PageNotFoundComponent },
