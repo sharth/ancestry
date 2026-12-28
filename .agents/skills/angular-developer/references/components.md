@@ -108,6 +108,16 @@ The `@for` block iterates over collections. The `track` expression is **required
 
 **Implicit Variables**: `$index`, `$count`, `$first`, `$last`, `$even`, `$odd`.
 
+### Avoiding expensive work in templates
+
+Template expressions are re-evaluated every time the component's template is checked, so avoid doing expensive work in them (e.g. building or filtering arrays, sorting, heavy formatting). Calling a cheap method is fine; the concern is expensive work repeated on every change detection cycle. A method that returns a new array or object also hands `@for` a new collection on every run.
+
+Reading a signal (`count()`, `items()`) is fine, and so is a trivial lookup. For anything expensive, derive the value once:
+
+- **`computed()`** for values derived from signals.
+- **A pure pipe** for formatting a value (see [pipes.md](pipes.md)).
+- **A child component** when each item needs its own derived state.
+
 ### Switching Content (`@switch`)
 
 The `@switch` block renders content based on a value. It uses strict equality (`===`) and has **no fallthrough**.
@@ -137,8 +147,9 @@ block across several matches.
 **Exhaustive Type Checking**: Use `@default never;` to ensure all cases of a union type are handled.
 
 ```html
-@switch (state) { @case ('on') { ... } @case ('off') { ... } @default never; // Errors if a new
-state like 'standby' is added }
+@switch (state) { @case ('on') { ... } @case ('off') { ... } @default never;
+<!-- Errors if a new state like 'standby' is added -->
+}
 ```
 
 ### Arrow Functions in Template Expressions
@@ -165,4 +176,4 @@ inside an arrow function's body, but an arrow function can be passed as an argum
 - **View**: The DOM rendered by the component's template inside the host element.
 - **Standalone**: By default, components are standalone (since Angular 19, `standalone: true` is default). For older versions, `standalone: true` must be explicit or the component must be part of an `NgModule`.
 - **Component Tree**: Angular applications are structured as a tree of components, where each component can host child components.
-- **Component Naming**: Do not add suffixes the `Component` suffix for Component classes (e.g., AppComponent) unless the project has been configured to use that naming configuration.
+- **Component Naming**: Do not add the `Component` suffix for Component classes (e.g., AppComponent) unless the project has been configured to use that naming configuration.

@@ -1,23 +1,26 @@
 {
-  "version": 1,
   "skills": {
     "angular-developer": {
-      "source": "angular/skills",
-      "sourceType": "github",
+      "commit": "d7fa647197e2f4dc35cb66db4d1b0c2d86be13a5",
+      "computedHash": "9b35012ac0bdd4c4c311016b29fecb6cb88a86c344dad3372993dbcaf96b9640",
       "skillPath": "angular-developer/SKILL.md",
-      "computedHash": "06f89c855e544fe306e8e08cae83a667e54fbb81509e8a1e631bff308f268cbd"
+      "source": "angular/skills",
+      "sourceType": "github"
     },
     "chrome-devtools": {
-      "source": "chromedevtools/chrome-devtools-mcp",
-      "sourceType": "github",
+      "commit": "82a3d7e4468ecdb07bdbb6e53fcf49a0188776f8",
+      "computedHash": "caf3cf4df49d43bf4887e6b86f0252fc7ef48c7a0fd18dae793aef564f3f8a0e",
       "skillPath": "skills/chrome-devtools/SKILL.md",
-      "computedHash": "73baffc0827b2d914f40e54c25784d1d695a4d96418b41bb4b5c890ba2ac2f49"
+      "source": "chromedevtools/chrome-devtools-mcp",
+      "sourceType": "github"
     },
     "find-skills": {
-      "source": "vercel-labs/skills",
-      "sourceType": "github",
+      "commit": "cf40f6eb937e8ec9212250622e95d59b276f6802",
+      "computedHash": "049631f8f56e3cab50f24a50e0f05aaa2ba8f0181e68e15b4566dad0e5c03883",
       "skillPath": "skills/find-skills/SKILL.md",
-      "computedHash": "913b9d37d0d54047dd65222bb8c67b2bf04e3cb87dcad1729068d7a8b2c8c396"
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
