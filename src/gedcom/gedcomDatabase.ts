@@ -249,7 +249,7 @@ export function compareGedcomDatabase(
       ),
     ),
     newGedcomRecord({ tag: "TRLR" }),
-  ].forEach((gedcomRecord: GedcomRecord) => {
+  ].forEach((gedcomRecord) => {
     const h = hash(gedcomRecord);
     const r = recordMap.get(h);
     if (r === undefined) {

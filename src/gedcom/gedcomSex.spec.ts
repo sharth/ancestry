@@ -4,10 +4,9 @@ import {
   newGedcomIndividual,
   parseGedcomIndividual,
   serializeGedcomIndividual,
-  type GedcomIndividual,
 } from "./gedcomIndividual";
 import { parseGedcomRecords, type GedcomRecord } from "./gedcomRecord";
-import { newGedcomSex, serializeGedcomSex, type GedcomSex } from "./gedcomSex";
+import { newGedcomSex, serializeGedcomSex } from "./gedcomSex";
 
 function expectToBeDefined<T>(value: T | undefined): asserts value is T {
   expect(value).toBeDefined();
@@ -41,7 +40,7 @@ describe("GedcomSex", () => {
     const [gedcomRecord]: GedcomRecord[] = parseGedcomRecords(
       gedcomText.join("\n"),
     );
-    const gedcomIndividual: GedcomIndividual = newGedcomIndividual({
+    const gedcomIndividual = newGedcomIndividual({
       xref: "@I1@",
       sex: newGedcomSex({
         sex: "F",
@@ -61,7 +60,7 @@ describe("GedcomSex", () => {
     const [gedcomRecord]: GedcomRecord[] = parseGedcomRecords(
       gedcomText.join("\n"),
     );
-    const gedcomIndividual: GedcomIndividual = newGedcomIndividual({
+    const gedcomIndividual = newGedcomIndividual({
       xref: "@I1@",
       sex: newGedcomSex(),
     });
@@ -73,7 +72,7 @@ describe("GedcomSex", () => {
   });
 
   it("no details returns null", () => {
-    const gedcomSex: GedcomSex = newGedcomSex();
+    const gedcomSex = newGedcomSex();
     expect(serializeGedcomSex(gedcomSex)).toBeNull();
   });
 });
